@@ -59,7 +59,7 @@
   body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; overflow:hidden; height:100vh; width:100vw; transition:background 0.6s ease; }
   #canvas-container { position:fixed; top:0; left:0; width:100%; height:100%; z-index:1; }
 
-  .title-overlay { position:fixed; top:20px; left:24px; z-index:100; pointer-events:none; }
+  .title-overlay { position:fixed; top:20px; left:24px; z-index:100; pointer-events:none; background:rgba(255,255,255,0.18); backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4); padding:16px 20px; border-radius:16px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.2); }
   .title-overlay h1 { font-family:'Playfair Display',serif; font-weight:900; font-size:26px; letter-spacing:-0.5px; color:var(--title-color); text-shadow:var(--title-shadow); line-height:1.15; transition:color 0.4s, text-shadow 0.4s; }
   .title-overlay .subtitle { font-size:11px; font-weight:300; color:var(--text-dim); margin-top:5px; letter-spacing:2.5px; text-transform:uppercase; }
   .title-overlay .metric-desc { font-size:12px; color:var(--text-dimmer); margin-top:10px; max-width:280px; line-height:1.5; }
