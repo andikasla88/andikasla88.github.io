@@ -30,10 +30,12 @@
     --rank-val: rgba(255,255,255,0.7);
     --loading-bg: #07070d;
     --load-track: rgba(255,255,255,0.08);
+    --glass-bg: rgba(0,0,0,0.3);
+    --glass-border: rgba(255,255,255,0.1);
   }
 
   body.light {
-    --bg: #c8c8d0;
+    --bg: #ffffff;
     --text: #1a1a2e;
     --text-dim: rgba(0,0,0,0.55);
     --text-dimmer: rgba(0,0,0,0.5);
@@ -52,14 +54,16 @@
     --rank-num: rgba(0,0,0,0.35);
     --rank-name: rgba(0,0,0,0.6);
     --rank-val: rgba(0,0,0,0.75);
-    --loading-bg: #c8c8d0;
+    --loading-bg: #ffffff;
     --load-track: rgba(0,0,0,0.12);
+    --glass-bg: rgba(255,255,255,0.5);
+    --glass-border: rgba(0,0,0,0.08);
   }
 
   body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; overflow:hidden; height:100vh; width:100vw; transition:background 0.6s ease; }
   #canvas-container { position:fixed; top:0; left:0; width:100%; height:100%; z-index:1; }
 
-  .title-overlay { position:fixed; top:20px; left:24px; z-index:100; pointer-events:none; background:rgba(255,255,255,0.18); backdrop-filter:blur(28px) saturate(1.4); -webkit-backdrop-filter:blur(28px) saturate(1.4); padding:16px 20px; border-radius:16px; border:1px solid rgba(255,255,255,0.25); box-shadow:0 8px 32px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.2); }
+  .title-overlay { position:fixed; top:20px; left:24px; z-index:100; pointer-events:none; max-width:48%; background:var(--glass-bg); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); padding:5px 10px; border-radius:16px; border:1px solid var(--glass-border); }
   .title-overlay h1 { font-family:'Playfair Display',serif; font-weight:900; font-size:26px; letter-spacing:-0.5px; color:var(--title-color); text-shadow:var(--title-shadow); line-height:1.15; transition:color 0.4s, text-shadow 0.4s; }
   .title-overlay .subtitle { font-size:11px; font-weight:300; color:var(--text-dim); margin-top:5px; letter-spacing:2.5px; text-transform:uppercase; }
   .title-overlay .metric-desc { font-size:12px; color:var(--text-dimmer); margin-top:10px; max-width:280px; line-height:1.5; }
@@ -530,7 +534,7 @@ for(let dx=-TR;dx<=TR;dx++){for(let dy=-TR;dy<=TR;dy++){
 }}
 
 // Dark overlay mesh
-const ovMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25});
+const ovMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.0});
 const ov=new THREE.Mesh(new THREE.PlaneGeometry(MS*1.5,MS*1.5),ovMat);
 ov.rotation.x=-Math.PI/2;ov.position.y=0.002;mapGroup.add(ov);scene.add(mapGroup);
 
@@ -692,7 +696,7 @@ const fillLight = new THREE.DirectionalLight(0x4488ff, 0.35);
 fillLight.position.set(-30,40,-20); scene.add(fillLight);
 const rimLight = new THREE.DirectionalLight(0xff6633, 0.25);
 rimLight.position.set(0,20,-50); scene.add(rimLight);
-scene.fog = new THREE.FogExp2(0x07070d, 0.004);
+scene.fog = null;
 
 function toggleTheme() {
   isDark = !isDark;
@@ -715,9 +719,8 @@ function toggleTheme() {
     );
   });
 
-  // Overlay - no white wash in light mode, just remove the dark overlay
-  ovMat.opacity = isDark ? 0.25 : 0.0;
-  ovMat.color.set(0x000000);
+  // Overlay off
+  ovMat.opacity = 0;
 
   // Lighting - keep it moderate in light mode so map stays visible
   ambientLight.color.set(isDark ? 0x334466 : 0x667788);
@@ -727,9 +730,6 @@ function toggleTheme() {
   fillLight.intensity = isDark ? 0.35 : 0.25;
   rimLight.intensity = isDark ? 0.25 : 0.1;
 
-  // Fog - subtle in light mode, not white
-  scene.fog.color.set(isDark ? 0x07070d : 0xd0d0d8);
-  scene.fog.density = isDark ? 0.004 : 0.002;
 
   // Renderer - don't blow out in light mode
   renderer.toneMappingExposure = isDark ? 1.2 : 1.0;
