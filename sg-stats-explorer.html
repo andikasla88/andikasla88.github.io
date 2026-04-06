@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singapore Statistics Explorer — 3D Map</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=Playfair+Display:wght@700;900&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+
+  :root {
+    --bg: #07070d;
+    --text: #e8e4df;
+    --text-dim: rgba(255,255,255,0.5);
+    --text-dimmer: rgba(255,255,255,0.4);
+    --text-faint: rgba(255,255,255,0.22);
+    --panel-bg: rgba(12,12,20,0.85);
+    --panel-border: rgba(255,255,255,0.06);
+    --panel-border-hover: rgba(255,255,255,0.15);
+    --panel-border-active: rgba(255,255,255,0.2);
+    --tooltip-bg: rgba(8,8,16,0.94);
+    --tooltip-border: rgba(255,255,255,0.08);
+    --title-color: #fff;
+    --title-shadow: 0 2px 24px rgba(0,0,0,0.9);
+    --label-color: rgba(255,255,255,0.85);
+    --sub-color: rgba(255,255,255,0.35);
+    --legend-text: rgba(255,255,255,0.45);
+    --rank-num: rgba(255,255,255,0.3);
+    --rank-name: rgba(255,255,255,0.55);
+    --rank-val: rgba(255,255,255,0.7);
+    --loading-bg: #07070d;
+    --load-track: rgba(255,255,255,0.08);
+  }
+
+  body.light {
+    --bg: #c8c8d0;
+    --text: #1a1a2e;
+    --text-dim: rgba(0,0,0,0.55);
+    --text-dimmer: rgba(0,0,0,0.5);
+    --text-faint: rgba(0,0,0,0.3);
+    --panel-bg: rgba(255,255,255,0.82);
+    --panel-border: rgba(0,0,0,0.1);
+    --panel-border-hover: rgba(0,0,0,0.2);
+    --panel-border-active: rgba(0,0,0,0.3);
+    --tooltip-bg: rgba(255,255,255,0.92);
+    --tooltip-border: rgba(0,0,0,0.12);
+    --title-color: #1a1a2e;
+    --title-shadow: 0 2px 12px rgba(0,0,0,0.2);
+    --label-color: rgba(0,0,0,0.8);
+    --sub-color: rgba(0,0,0,0.45);
+    --legend-text: rgba(0,0,0,0.55);
+    --rank-num: rgba(0,0,0,0.35);
+    --rank-name: rgba(0,0,0,0.6);
+    --rank-val: rgba(0,0,0,0.75);
+    --loading-bg: #c8c8d0;
+    --load-track: rgba(0,0,0,0.12);
+  }
+
+  body { background:var(--bg); color:var(--text); font-family:'DM Sans',sans-serif; overflow:hidden; height:100vh; width:100vw; transition:background 0.6s ease; }
+  #canvas-container { position:fixed; top:0; left:0; width:100%; height:100%; z-index:1; }
+
+  .title-overlay { position:fixed; top:20px; left:24px; z-index:100; pointer-events:none; }
+  .title-overlay h1 { font-family:'Playfair Display',serif; font-weight:900; font-size:26px; letter-spacing:-0.5px; color:var(--title-color); text-shadow:var(--title-shadow); line-height:1.15; transition:color 0.4s, text-shadow 0.4s; }
+  .title-overlay .subtitle { font-size:11px; font-weight:300; color:var(--text-dim); margin-top:5px; letter-spacing:2.5px; text-transform:uppercase; }
+  .title-overlay .metric-desc { font-size:12px; color:var(--text-dimmer); margin-top:10px; max-width:280px; line-height:1.5; }
+
+  .stat-selector { position:fixed; top:20px; right:20px; z-index:200; display:flex; flex-direction:column; gap:5px; max-height:calc(100vh - 40px); overflow-y:auto; }
+  .stat-btn { position:relative; display:flex; align-items:center; gap:10px; background:var(--panel-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--panel-border); border-radius:12px; padding:9px 14px; cursor:pointer; transition:all 0.35s cubic-bezier(0.23,1,0.32,1); min-width:190px; overflow:hidden; }
+  .stat-btn::before { content:''; position:absolute; inset:0; border-radius:12px; opacity:0; transition:opacity 0.35s ease; }
+  .stat-btn:hover { border-color:var(--panel-border-hover); transform:translateX(-4px); }
+  .stat-btn.active { border-color:var(--panel-border-active); box-shadow:0 0 30px rgba(var(--glow),0.2); }
+  .stat-btn.active::before { opacity:0.08; }
+  .stat-icon { width:30px; height:30px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:15px; flex-shrink:0; }
+  .stat-btn-label { font-size:11px; font-weight:600; color:var(--label-color); letter-spacing:0.3px; }
+  .stat-btn-sub { font-size:8px; color:var(--sub-color); text-transform:uppercase; letter-spacing:1.5px; margin-top:1px; }
+
+  .stat-btn[data-stat="income"] { --glow:38,208,206; }
+  .stat-btn[data-stat="income"] .stat-icon { background:rgba(38,208,206,0.15); color:#26d0ce; }
+  .stat-btn[data-stat="income"]::before { background:linear-gradient(135deg,rgba(38,208,206,0.3),transparent); }
+  .stat-btn[data-stat="population"] { --glow:168,85,247; }
+  .stat-btn[data-stat="population"] .stat-icon { background:rgba(168,85,247,0.15); color:#a855f7; }
+  .stat-btn[data-stat="population"]::before { background:linear-gradient(135deg,rgba(168,85,247,0.3),transparent); }
+  .stat-btn[data-stat="elderly"] { --glow:251,146,60; }
+  .stat-btn[data-stat="elderly"] .stat-icon { background:rgba(251,146,60,0.15); color:#fb923c; }
+  .stat-btn[data-stat="elderly"]::before { background:linear-gradient(135deg,rgba(251,146,60,0.3),transparent); }
+  .stat-btn[data-stat="density"] { --glow:210,80,20; }
+  .stat-btn[data-stat="density"] .stat-icon { background:rgba(210,80,20,0.15); color:#d25014; }
+  .stat-btn[data-stat="density"]::before { background:linear-gradient(135deg,rgba(210,80,20,0.3),transparent); }
+  .stat-btn[data-stat="hdb"] { --glow:59,130,246; }
+  .stat-btn[data-stat="hdb"] .stat-icon { background:rgba(59,130,246,0.15); color:#3b82f6; }
+  .stat-btn[data-stat="hdb"]::before { background:linear-gradient(135deg,rgba(59,130,246,0.3),transparent); }
+  .stat-btn[data-stat="language"] { --glow:255,200,50; }
+  .stat-btn[data-stat="language"] .stat-icon { background:rgba(255,200,50,0.15); color:#ffc832; }
+  .stat-btn[data-stat="language"]::before { background:linear-gradient(135deg,rgba(255,200,50,0.3),transparent); }
+
+  .legend { position:fixed; bottom:24px; left:24px; z-index:100; pointer-events:none; }
+  .legend-title { font-size:9px; text-transform:uppercase; letter-spacing:2.5px; color:var(--legend-text); margin-bottom:6px; }
+  .legend-bar { width:180px; height:10px; border-radius:5px; box-shadow:0 0 20px rgba(0,0,0,0.3); }
+  .legend-labels { display:flex; justify-content:space-between; margin-top:4px; font-size:9px; color:var(--legend-text); width:180px; font-weight:500; }
+
+  .pie-legend { position:fixed; bottom:24px; left:240px; z-index:100; pointer-events:none; display:none; }
+  .pie-legend-title { font-size:9px; text-transform:uppercase; letter-spacing:2.5px; color:var(--legend-text); margin-bottom:8px; }
+  .pie-legend-item { display:flex; align-items:center; gap:8px; margin-bottom:5px; }
+  .pie-legend-swatch { width:14px; height:14px; border-radius:4px; }
+  .pie-legend-label { font-size:11px; color:var(--rank-name); }
+
+  .tooltip { position:fixed; z-index:300; pointer-events:none; background:var(--tooltip-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--tooltip-border); border-radius:14px; padding:16px 20px; opacity:0; transition:opacity 0.15s ease, background 0.4s ease; min-width:200px; box-shadow:0 8px 40px rgba(0,0,0,0.3); }
+  .tooltip.visible { opacity:1; }
+  .tooltip .area-name { font-family:'Playfair Display',serif; font-weight:700; font-size:17px; color:var(--title-color); margin-bottom:8px; }
+  .tooltip .stat-label { font-size:10px; color:var(--text-dimmer); text-transform:uppercase; letter-spacing:1px; }
+  .tooltip .stat-value { font-size:18px; font-weight:700; }
+  .tooltip .stat-secondary { font-size:11px; color:var(--text-dimmer); margin-top:6px; padding-top:6px; border-top:1px solid var(--panel-border); }
+  .tooltip .lang-breakdown { margin-top:8px; }
+  .tooltip .lang-row { display:flex; align-items:center; gap:6px; margin-bottom:3px; }
+  .tooltip .lang-swatch { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+  .tooltip .lang-name { font-size:10px; color:var(--rank-name); flex:1; }
+  .tooltip .lang-pct { font-size:11px; font-weight:600; color:var(--rank-val); }
+
+  .controls-hint { position:fixed; bottom:24px; right:20px; z-index:100; font-size:9px; color:var(--text-faint); text-align:right; pointer-events:none; line-height:1.8; }
+  .ranking-panel { position:fixed; bottom:80px; left:24px; z-index:100; max-height:180px; width:200px; overflow:hidden; pointer-events:none; }
+  .ranking-title { font-size:9px; text-transform:uppercase; letter-spacing:2px; color:var(--sub-color); margin-bottom:6px; }
+  .ranking-item { display:flex; align-items:center; gap:8px; margin-bottom:3px; }
+  .ranking-item .rank-num { font-weight:700; font-size:10px; width:16px; text-align:right; color:var(--rank-num); }
+  .ranking-item .rank-name { flex:1; font-size:10px; color:var(--rank-name); }
+  .ranking-item .rank-val { font-weight:600; font-size:10px; color:var(--rank-val); }
+
+  .loading-screen { position:fixed; inset:0; background:var(--loading-bg); z-index:1000; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity 1s ease; }
+  .loading-screen.hidden { opacity:0; pointer-events:none; }
+  .loading-screen h2 { font-family:'Playfair Display',serif; font-size:22px; color:var(--title-color); margin-bottom:18px; }
+  .load-track { width:160px; height:2px; background:var(--load-track); border-radius:2px; overflow:hidden; }
+  .load-fill { width:0%; height:100%; background:linear-gradient(90deg,#26d0ce,#a855f7); border-radius:2px; transition:width 0.25s ease; }
+
+  /* THEME TOGGLE */
+  .theme-toggle { position:fixed; top:20px; right:230px; z-index:250; cursor:pointer; display:flex; align-items:center; gap:6px; background:var(--panel-bg); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border:1px solid var(--panel-border); border-radius:20px; padding:7px 14px 7px 10px; transition:all 0.35s ease; }
+  .theme-toggle:hover { border-color:var(--panel-border-hover); transform:scale(1.03); }
+  .theme-toggle-icon { font-size:16px; line-height:1; }
+  .theme-toggle-label { font-size:10px; font-weight:500; color:var(--label-color); letter-spacing:0.5px; }
+  .theme-toggle-track { width:32px; height:16px; border-radius:8px; background:rgba(128,128,128,0.3); position:relative; transition:background 0.3s ease; }
+  .theme-toggle-thumb { width:12px; height:12px; border-radius:50%; background:#fff; position:absolute; top:2px; left:2px; transition:transform 0.3s ease, background 0.3s ease; box-shadow:0 1px 3px rgba(0,0,0,0.3); }
+  body.light .theme-toggle-thumb { transform:translateX(16px); background:#1a1a2e; }
+  body.light .theme-toggle-track { background:rgba(0,0,0,0.15); }
+
+  /* MOBILE DROPDOWN (hidden on desktop) */
+  .mobile-stat-dropdown { display:none; }
+
+  /* ── MOBILE RESPONSIVE ── */
+  @media (max-width: 768px) {
+    .title-overlay { top:12px; left:14px; }
+    .title-overlay h1 { font-size:18px; }
+    .title-overlay .subtitle { font-size:9px; letter-spacing:1.5px; margin-top:3px; }
+    .title-overlay .metric-desc { font-size:10px; max-width:200px; margin-top:6px; line-height:1.4; }
+
+    /* Hide desktop stat buttons */
+    .stat-selector { display:none !important; }
+
+    /* Show mobile dropdown */
+    .mobile-stat-dropdown {
+      display:flex;
+      position:fixed;
+      top:12px; right:12px;
+      z-index:200;
+      align-items:center;
+      gap:6px;
+    }
+    .mobile-stat-dropdown select {
+      appearance:none;
+      -webkit-appearance:none;
+      background:var(--panel-bg);
+      backdrop-filter:blur(20px);
+      -webkit-backdrop-filter:blur(20px);
+      border:1px solid var(--panel-border);
+      border-radius:10px;
+      padding:8px 32px 8px 12px;
+      font-family:'DM Sans',sans-serif;
+      font-size:12px;
+      font-weight:600;
+      color:var(--label-color);
+      cursor:pointer;
+      outline:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;
+      background-position:right 10px center;
+      min-width:160px;
+    }
+    .mobile-stat-dropdown select:focus { border-color:var(--panel-border-active); }
+
+    /* Theme toggle - compact on mobile */
+    .theme-toggle { position:fixed; top:12px; right:auto; left:auto; right:12px; top:52px; padding:5px 10px 5px 8px; border-radius:16px; }
+    .theme-toggle-label { display:none; }
+    .theme-toggle-icon { font-size:14px; }
+    .theme-toggle-track { width:28px; height:14px; }
+    .theme-toggle-thumb { width:10px; height:10px; }
+    body.light .theme-toggle-thumb { transform:translateX(14px); }
+
+    /* Legend */
+    .legend { bottom:14px; left:14px; }
+    .legend-title { font-size:7px; letter-spacing:2px; }
+    .legend-bar { width:130px; height:7px; }
+    .legend-labels { width:130px; font-size:7px; }
+
+    .pie-legend { bottom:14px; left:14px; }
+    .pie-legend-title { font-size:7px; letter-spacing:1.5px; }
+    .pie-legend-swatch { width:10px; height:10px; border-radius:3px; }
+    .pie-legend-label { font-size:9px; }
+    .pie-legend-item { gap:6px; margin-bottom:3px; }
+
+    /* Ranking */
+    .ranking-panel { bottom:60px; left:14px; width:150px; max-height:130px; }
+    .ranking-title { font-size:7px; letter-spacing:1.5px; }
+    .ranking-item { gap:5px; margin-bottom:2px; }
+    .ranking-item .rank-num { font-size:8px; width:12px; }
+    .ranking-item .rank-name { font-size:8px; }
+    .ranking-item .rank-val { font-size:8px; }
+
+    /* Tooltip */
+    .tooltip { padding:12px 14px; min-width:160px; border-radius:10px; }
+    .tooltip .area-name { font-size:14px; margin-bottom:5px; }
+    .tooltip .stat-label { font-size:8px; }
+    .tooltip .stat-value { font-size:15px; }
+    .tooltip .stat-secondary { font-size:9px; margin-top:4px; padding-top:4px; }
+    .tooltip .lang-row { margin-bottom:2px; }
+    .tooltip .lang-swatch { width:8px; height:8px; }
+    .tooltip .lang-name { font-size:8px; }
+    .tooltip .lang-pct { font-size:9px; }
+
+    /* Controls hint */
+    .controls-hint { display:none; }
+  }
+
+  @media (max-width: 400px) {
+    .title-overlay h1 { font-size:15px; }
+    .title-overlay .subtitle { font-size:8px; }
+    .title-overlay .metric-desc { display:none; }
+    .mobile-stat-dropdown select { font-size:11px; min-width:140px; padding:6px 28px 6px 10px; }
+    .ranking-panel { display:none; }
+    .table-toggle { display:none; }
+  }
+
+  /* TABLE BUTTON */
+  .table-toggle {
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:200;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    background:var(--panel-bg);
+    backdrop-filter:blur(20px);
+    -webkit-backdrop-filter:blur(20px);
+    border:1px solid var(--panel-border);
+    border-radius:20px;
+    padding:8px 18px 8px 14px;
+    transition:all 0.35s ease;
+  }
+  .table-toggle:hover { border-color:var(--panel-border-hover); transform:translateX(-50%) scale(1.04); }
+  .table-toggle-icon { font-size:14px; }
+  .table-toggle-label { font-size:10px; font-weight:600; color:var(--label-color); letter-spacing:0.5px; }
+
+  /* TABLE OVERLAY */
+  .table-overlay {
+    position:fixed;
+    inset:0;
+    z-index:500;
+    background:var(--bg);
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.4s ease;
+    overflow-y:auto;
+    padding:24px;
+  }
+  .table-overlay.visible { opacity:1; pointer-events:all; }
+
+  .table-overlay .table-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:20px;
+    position:sticky;
+    top:0;
+    background:var(--bg);
+    padding:0 0 12px 0;
+    z-index:2;
+    border-bottom:1px solid var(--panel-border);
+  }
+  .table-overlay .table-header h2 {
+    font-family:'Playfair Display',serif;
+    font-weight:900;
+    font-size:22px;
+    color:var(--title-color);
+  }
+  .table-overlay .table-header .close-btn {
+    cursor:pointer;
+    background:var(--panel-bg);
+    border:1px solid var(--panel-border);
+    border-radius:50%;
+    width:36px; height:36px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:18px;
+    color:var(--label-color);
+    transition:all 0.2s ease;
+  }
+  .table-overlay .table-header .close-btn:hover { border-color:var(--panel-border-active); transform:scale(1.1); }
+
+  .data-table {
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+  .data-table thead { position:sticky; top:56px; z-index:1; }
+  .data-table th {
+    background:var(--panel-bg);
+    backdrop-filter:blur(10px);
+    color:var(--label-color);
+    font-weight:600;
+    font-size:10px;
+    text-transform:uppercase;
+    letter-spacing:1px;
+    padding:10px 12px;
+    text-align:left;
+    border-bottom:2px solid var(--panel-border-active);
+    white-space:nowrap;
+    cursor:pointer;
+    user-select:none;
+    transition:color 0.2s;
+  }
+  .data-table th:hover { color:var(--title-color); }
+  .data-table th .sort-arrow { font-size:8px; margin-left:4px; opacity:0.4; }
+  .data-table th.sorted .sort-arrow { opacity:1; }
+  .data-table td {
+    padding:8px 12px;
+    border-bottom:1px solid var(--panel-border);
+    color:var(--rank-name);
+    white-space:nowrap;
+  }
+  .data-table tr:hover td { background:rgba(128,128,128,0.08); color:var(--title-color); }
+  .data-table td:first-child { font-weight:600; color:var(--label-color); }
+  .data-table td.num { text-align:right; font-variant-numeric:tabular-nums; font-weight:500; }
+
+  @media (max-width: 768px) {
+    .table-toggle { display:none; }
+    .table-overlay { padding:14px; }
+    .table-overlay .table-header h2 { font-size:17px; }
+    .data-table { font-size:10px; }
+    .data-table th { font-size:8px; padding:6px 8px; }
+    .data-table td { padding:5px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="loading-screen" id="loading"><h2>Loading Singapore</h2><div class="load-track"><div class="load-fill" id="loadBar"></div></div></div>
+
+<div class="title-overlay">
+  <h1 id="mainTitle">Median Household Income</h1>
+  <div class="subtitle">Singapore Census 2020 &bull; By Planning Area</div>
+  <div class="metric-desc" id="metricDesc">Estimated median monthly household income from work (including employer CPF contributions) by planning area.</div>
+</div>
+
+<!-- THEME TOGGLE -->
+<div class="theme-toggle" onclick="toggleTheme()">
+  <span class="theme-toggle-icon" id="themeIcon">🌙</span>
+  <div class="theme-toggle-track"><div class="theme-toggle-thumb"></div></div>
+  <span class="theme-toggle-label" id="themeLabel">Dark</span>
+</div>
+
+<div class="stat-selector">
+  <div class="stat-btn active" data-stat="income" onclick="switchStat('income')"><div class="stat-icon">💰</div><div class="stat-btn-text"><div class="stat-btn-label">Household Income</div><div class="stat-btn-sub">Median Monthly</div></div></div>
+  <div class="stat-btn" data-stat="population" onclick="switchStat('population')"><div class="stat-icon">👥</div><div class="stat-btn-text"><div class="stat-btn-label">Households</div><div class="stat-btn-sub">Resident Count</div></div></div>
+  <div class="stat-btn" data-stat="density" onclick="switchStat('density')"><div class="stat-icon">🏙️</div><div class="stat-btn-text"><div class="stat-btn-label">Pop. Density</div><div class="stat-btn-sub">People / km²</div></div></div>
+  <div class="stat-btn" data-stat="elderly" onclick="switchStat('elderly')"><div class="stat-icon">🧓</div><div class="stat-btn-text"><div class="stat-btn-label">Elderly Ratio</div><div class="stat-btn-sub">Aged 65+</div></div></div>
+  <div class="stat-btn" data-stat="hdb" onclick="switchStat('hdb')"><div class="stat-icon">🏠</div><div class="stat-btn-text"><div class="stat-btn-label">HDB Residents</div><div class="stat-btn-sub">Public Housing %</div></div></div>
+  <div class="stat-btn" data-stat="language" onclick="switchStat('language')"><div class="stat-icon">🗣️</div><div class="stat-btn-text"><div class="stat-btn-label">Languages Spoken</div><div class="stat-btn-sub">3D Pie Charts</div></div></div>
+</div>
+
+<!-- MOBILE DROPDOWN (visible only on small screens) -->
+<div class="mobile-stat-dropdown">
+  <select id="mobileStatSelect" onchange="switchStat(this.value)">
+    <option value="income" selected>💰 Household Income</option>
+    <option value="population">👥 Households</option>
+    <option value="density">🏙️ Pop. Density</option>
+    <option value="elderly">🧓 Elderly Ratio</option>
+    <option value="hdb">🏠 HDB Residents</option>
+    <option value="language">🗣️ Languages Spoken</option>
+  </select>
+</div>
+
+<div class="legend" id="barLegend">
+  <div class="legend-title" id="legendTitle">Median Monthly Income (SGD)</div>
+  <div class="legend-bar" id="legendBar" style="background:linear-gradient(90deg,#1a2980,#26d0ce,#f7e018,#ff6b35,#ff0844);"></div>
+  <div class="legend-labels"><span id="legMin">$5,000</span><span id="legMid"></span><span id="legMax">$20,000+</span></div>
+</div>
+
+<div class="pie-legend" id="pieLegend">
+  <div class="pie-legend-title">Language Most Frequently Spoken at Home</div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#ff4d6a;"></div><div class="pie-legend-label">English</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#ffc832;"></div><div class="pie-legend-label">Mandarin</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#26d0ce;"></div><div class="pie-legend-label">Malay</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#a855f7;"></div><div class="pie-legend-label">Tamil</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#64748b;"></div><div class="pie-legend-label">Chinese Dialects & Other</div></div>
+</div>
+
+<div class="pie-legend" id="dwellingLegend" style="display:none;">
+  <div class="pie-legend-title">Dwelling Type (Census 2020)</div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#3b82f6;"></div><div class="pie-legend-label">HDB Flats</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#f59e0b;"></div><div class="pie-legend-label">Condominiums & Apartments</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#22c55e;"></div><div class="pie-legend-label">Landed Properties</div></div>
+  <div class="pie-legend-item"><div class="pie-legend-swatch" style="background:#94a3b8;"></div><div class="pie-legend-label">Others</div></div>
+</div>
+
+<div class="ranking-panel" id="rankingPanel"></div>
+<div class="controls-hint">Drag to rotate &bull; Scroll to zoom<br>Right-click drag to pan<br><span style="opacity:0.6">Map: &copy; OneMap &bull; Buildings: &copy; OSM Buildings</span></div>
+
+<div class="tooltip" id="tooltip">
+  <div class="area-name" id="ttName"></div>
+  <div class="stat-label" id="ttLabel"></div>
+  <div class="stat-value" id="ttValue" style="color:#26d0ce;"></div>
+  <div class="stat-secondary" id="ttSecondary"></div>
+  <div class="lang-breakdown" id="ttLang" style="display:none;"></div>
+</div>
+
+<!-- TABLE TOGGLE -->
+<div class="table-toggle" onclick="toggleTable()">
+  <span class="table-toggle-icon">📊</span>
+  <span class="table-toggle-label">View Data Table</span>
+</div>
+
+<!-- TABLE OVERLAY -->
+<div class="table-overlay" id="tableOverlay">
+  <div class="table-header">
+    <h2>Singapore Planning Area Statistics</h2>
+    <div class="close-btn" onclick="toggleTable()">✕</div>
+  </div>
+  <table class="data-table" id="dataTable"></table>
+</div>
+
+<div id="canvas-container"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// ================================================================
+// DATA
+// ================================================================
+const AREAS = [
+  // dw = dwelling data from Census 2020 CSV (dataset d_388f9c61f437a588b47b008a012d13fa)
+  // dw.hdb = HDBDwellings_Total, dw.condo = CondominiumsandOtherApartments, dw.landed = LandedProperties, dw.ot = Others
+  { name:"Bukit Timah",   lat:1.3400, lng:103.7800, income:20500, pop:77860,  area:11.7, elderly:16.8, hdb:18.2, households:24612, lang:{en:58.2,zh:25.1,ms:3.8,ta:1.2,ot:11.7}, dw:{total:24612,hdb:2493,condo:12827,landed:9163,ot:129} },
+  { name:"Tanglin",       lat:1.3050, lng:103.8130, income:19200, pop:21810,  area:8.6,  elderly:14.7, hdb:12.5, households:14850, lang:{en:60.5,zh:20.8,ms:3.2,ta:1.0,ot:14.5}, dw:{total:7938,hdb:187,condo:6493,landed:1234,ot:25} },
+  { name:"Novena",        lat:1.3200, lng:103.8430, income:16800, pop:49330,  area:9.3,  elderly:17.6, hdb:38.5, households:18260, lang:{en:55.2,zh:26.4,ms:4.5,ta:2.1,ot:11.8}, dw:{total:18281,hdb:8370,condo:7641,landed:2193,ot:76} },
+  { name:"Central Area",  lat:1.2900, lng:103.8520, income:15500, pop:38420,  area:17.7, elderly:22.0, hdb:42.0, households:21850, lang:{en:52.8,zh:24.5,ms:5.8,ta:3.2,ot:13.7}, dw:{total:9600,hdb:7834,condo:1702,landed:0,ot:63} },
+  { name:"Bishan",        lat:1.3526, lng:103.8490, income:14500, pop:87320,  area:6.9,  elderly:18.4, hdb:72.8, households:29445, lang:{en:52.5,zh:30.2,ms:5.5,ta:2.8,ot:9.0}, dw:{total:29445,hdb:20547,condo:5786,landed:3040,ot:72} },
+  { name:"Marine Parade", lat:1.3020, lng:103.8970, income:13800, pop:46220,  area:7.4,  elderly:19.8, hdb:60.5, households:29530, lang:{en:50.8,zh:31.5,ms:5.2,ta:2.5,ot:10.0}, dw:{total:17069,hdb:7993,condo:6334,landed:2603,ot:139} },
+  { name:"Queenstown",    lat:1.2980, lng:103.7860, income:12600, pop:95930,  area:6.9,  elderly:21.2, hdb:68.4, households:34550, lang:{en:49.2,zh:29.8,ms:7.5,ta:3.5,ot:10.0}, dw:{total:37053,hdb:31259,condo:4676,landed:1032,ot:86} },
+  { name:"Pasir Ris",     lat:1.3721, lng:103.9474, income:12100, pop:147110, area:12.6, elderly:11.1, hdb:82.5, households:42690, lang:{en:48.5,zh:28.2,ms:12.8,ta:2.8,ot:7.7}, dw:{total:44799,hdb:30080,condo:12814,landed:1905,ot:0} },
+  { name:"Sengkang",      lat:1.3868, lng:103.8914, income:12400, pop:249370, area:10.6, elderly:9.7,  hdb:89.2, households:63580, lang:{en:52.8,zh:30.5,ms:7.2,ta:2.5,ot:7.0}, dw:{total:79376,hdb:68180,condo:10823,landed:372,ot:0} },
+  { name:"Punggol",       lat:1.4050, lng:103.9020, income:13200, pop:174450, area:9.6,  elderly:7.7,  hdb:92.5, households:52740, lang:{en:55.2,zh:28.8,ms:7.5,ta:2.2,ot:6.3}, dw:{total:56166,hdb:49035,condo:7061,landed:69,ot:0} },
+  { name:"Clementi",      lat:1.3150, lng:103.7650, income:11800, pop:91990,  area:4.2,  elderly:20.2, hdb:73.4, households:33609, lang:{en:47.5,zh:32.2,ms:6.8,ta:3.2,ot:10.3}, dw:{total:33609,hdb:25820,condo:5988,landed:1614,ot:186} },
+  { name:"Serangoon",     lat:1.3554, lng:103.8660, income:11500, pop:116900, area:5.5,  elderly:19.2, hdb:72.1, households:26380, lang:{en:48.8,zh:30.5,ms:4.8,ta:4.5,ot:11.4}, dw:{total:38086,hdb:22085,condo:6178,landed:9745,ot:78} },
+  { name:"Tampines",      lat:1.3496, lng:103.9568, income:11200, pop:259900, area:12.0, elderly:14.7, hdb:84.6, households:78330, lang:{en:47.2,zh:30.8,ms:11.5,ta:3.0,ot:7.5}, dw:{total:83681,hdb:72846,condo:9543,landed:1211,ot:81} },
+  { name:"Choa Chu Kang", lat:1.3840, lng:103.7470, income:10900, pop:192070, area:5.8,  elderly:10.4, hdb:86.8, households:58024, lang:{en:44.5,zh:31.2,ms:13.8,ta:2.8,ot:7.7}, dw:{total:58024,hdb:50018,condo:7395,landed:606,ot:5} },
+  { name:"Bedok",         lat:1.3236, lng:103.9273, income:10800, pop:276990, area:21.1, elderly:19.3, hdb:75.8, households:97551, lang:{en:46.2,zh:28.5,ms:12.5,ta:3.5,ot:9.3}, dw:{total:97551,hdb:64565,condo:20922,landed:11545,ot:519} },
+  { name:"Bukit Panjang", lat:1.3774, lng:103.7719, income:10800, pop:138270, area:4.4,  elderly:12.7, hdb:83.8, households:43580, lang:{en:44.8,zh:33.5,ms:10.2,ta:2.8,ot:8.7}, dw:{total:43580,hdb:36120,condo:6643,landed:817,ot:0} },
+  { name:"Sembawang",     lat:1.4491, lng:103.8185, income:10600, pop:102640, area:7.0,  elderly:8.9,  hdb:88.4, households:27850, lang:{en:46.5,zh:28.2,ms:12.5,ta:3.8,ot:9.0}, dw:{total:33049,hdb:28584,condo:3509,landed:943,ot:13} },
+  { name:"Kallang",       lat:1.3100, lng:103.8660, income:10500, pop:101290, area:7.6,  elderly:21.0, hdb:66.5, households:26700, lang:{en:44.2,zh:28.8,ms:10.5,ta:5.2,ot:11.3}, dw:{total:40832,hdb:32257,condo:7709,landed:509,ot:357} },
+  { name:"Jurong East",   lat:1.3330, lng:103.7430, income:10500, pop:78600,  area:3.9,  elderly:19.0, hdb:78.5, households:28370, lang:{en:43.8,zh:32.5,ms:11.2,ta:3.5,ot:9.0}, dw:{total:27213,hdb:24649,condo:2477,landed:0,ot:86} },
+  { name:"Bukit Merah",   lat:1.2890, lng:103.8180, income:10400, pop:151250, area:8.8,  elderly:22.0, hdb:72.8, households:59700, lang:{en:43.5,zh:30.2,ms:10.8,ta:4.2,ot:11.3}, dw:{total:59700,hdb:53875,condo:5429,landed:190,ot:207} },
+  { name:"Bukit Batok",   lat:1.3590, lng:103.7637, income:10200, pop:158030, area:7.1,  elderly:13.7, hdb:82.5, households:54297, lang:{en:43.2,zh:33.8,ms:11.5,ta:3.0,ot:8.5}, dw:{total:54297,hdb:43387,condo:9338,landed:1466,ot:106} },
+  { name:"Toa Payoh",     lat:1.3343, lng:103.8490, income:10200, pop:121850, area:5.6,  elderly:21.0, hdb:82.4, households:38610, lang:{en:40.5,zh:35.2,ms:7.5,ta:3.8,ot:13.0}, dw:{total:46880,hdb:39272,condo:5440,landed:1771,ot:397} },
+  { name:"Hougang",       lat:1.3612, lng:103.8863, income:10000, pop:227560, area:13.0, elderly:16.2, hdb:83.2, households:68350, lang:{en:42.8,zh:36.5,ms:6.2,ta:2.8,ot:11.7}, dw:{total:75109,hdb:57979,condo:10899,landed:6073,ot:158} },
+  { name:"Jurong West",   lat:1.3400, lng:103.7090, income:9800,  pop:262730, area:22.0, elderly:12.8, hdb:87.4, households:87420, lang:{en:40.2,zh:30.5,ms:16.8,ta:3.8,ot:8.7}, dw:{total:83879,hdb:77166,condo:5632,landed:1019,ot:61} },
+  { name:"Ang Mo Kio",    lat:1.3691, lng:103.8454, income:9500,  pop:162280, area:6.4,  elderly:21.7, hdb:85.2, households:60220, lang:{en:41.5,zh:36.8,ms:6.5,ta:3.5,ot:11.7}, dw:{total:60220,hdb:50647,condo:4815,landed:4433,ot:325} },
+  { name:"Woodlands",     lat:1.4382, lng:103.7890, income:9200,  pop:255130, area:12.5, elderly:10.0, hdb:88.6, households:79550, lang:{en:42.5,zh:27.8,ms:17.5,ta:4.2,ot:8.0}, dw:{total:78839,hdb:72965,condo:5592,landed:214,ot:68} },
+  { name:"Yishun",        lat:1.4304, lng:103.8354, income:9000,  pop:221610, area:10.0, elderly:13.0, hdb:87.8, households:66430, lang:{en:42.2,zh:30.2,ms:14.8,ta:3.8,ot:9.0}, dw:{total:75403,hdb:66773,condo:6902,landed:1496,ot:232} },
+  { name:"Geylang",       lat:1.3201, lng:103.8918, income:8800,  pop:110110, area:7.9,  elderly:19.3, hdb:62.8, households:39420, lang:{en:38.5,zh:30.2,ms:12.8,ta:5.5,ot:13.0}, dw:{total:42060,hdb:30971,condo:8880,landed:1864,ot:344} },
+];
+
+const LANG_COLORS={en:{hex:'#ff4d6a',r:255,g:77,b:106},zh:{hex:'#ffc832',r:255,g:200,b:50},ms:{hex:'#26d0ce',r:38,g:208,b:206},ta:{hex:'#a855f7',r:168,g:85,b:247},ot:{hex:'#64748b',r:100,g:116,b:139}};
+const LANG_NAMES={en:'English',zh:'Mandarin',ms:'Malay',ta:'Tamil',ot:'Dialects & Other'};
+
+const STATS={
+  income:{title:"Median Household Income",desc:"Estimated median monthly household income from work (incl. employer CPF) by planning area.",legendTitle:"Median Monthly Income (SGD)",legendMin:"$5,000",legendMax:"$20,000+",getValue:a=>a.income,format:v=>"S$"+v.toLocaleString(),colorStops:[{t:0,r:26,g:41,b:128},{t:.25,r:38,g:208,b:206},{t:.5,r:100,g:220,b:80},{t:.75,r:255,g:107,b:53},{t:1,r:255,g:8,b:68}],gradient:"linear-gradient(90deg,#1a2980,#26d0ce,#64dc50,#ff6b35,#ff0844)",glowColor:"26,208,206",valueColor:"#26d0ce"},
+  population:{title:"Resident Households",desc:"Total resident households per planning area. Data: Census 2020 (data.gov.sg, dataset d_388f9c61f437a588b47b008a012d13fa).",legendTitle:"Resident Households",legendMin:"8K",legendMax:"100K",getValue:a=>a.dw.total,format:v=>v.toLocaleString(),colorStops:[{t:0,r:255,g:200,b:255},{t:.25,r:220,g:140,b:255},{t:.5,r:168,g:85,b:247},{t:.75,r:100,g:40,b:150},{t:1,r:45,g:20,b:80}],gradient:"linear-gradient(90deg,#ffc8ff,#dc8cff,#a855f7,#642896,#2d1450)",glowColor:"168,85,247",valueColor:"#a855f7"},
+  density:{title:"Household Density",desc:"Resident households per km², from Census 2020 household count / URA planning area size.",legendTitle:"Households per km²",legendMin:"1K",legendMax:"10K",getValue:a=>Math.round(a.dw.total/a.area),format:v=>v.toLocaleString()+"/km²",colorStops:[{t:0,r:34,g:180,b:80},{t:.25,r:120,g:190,b:50},{t:.5,r:220,g:180,b:30},{t:.75,r:210,g:80,b:20},{t:1,r:140,g:10,b:10}],gradient:"linear-gradient(90deg,#22b450,#78be32,#dcb41e,#d25014,#8c0a0a)",glowColor:"210,80,20",valueColor:"#d25014"},
+  elderly:{title:"Elderly Population Ratio",desc:"% of residents aged 65+. Data: Census 2020, Resident Population by Planning Area, Age Group and Sex (data.gov.sg).",legendTitle:"% Aged 65+",legendMin:"7%",legendMax:"22%",getValue:a=>a.elderly,format:v=>v.toFixed(1)+"%",colorStops:[{t:0,r:40,g:60,b:20},{t:.25,r:120,g:140,b:30},{t:.5,r:200,g:180,b:40},{t:.75,r:251,g:146,b:60},{t:1,r:255,g:80,b:30}],gradient:"linear-gradient(90deg,#283c14,#788c1e,#c8b428,#fb923c,#ff501e)",glowColor:"251,146,60",valueColor:"#fb923c"},
+  hdb:{title:"Dwelling Type",desc:"Resident households by type of dwelling. Data: Census 2020 (data.gov.sg, dataset d_388f9c61f437a588b47b008a012d13fa).",legendTitle:"Dwelling Type Breakdown",legendMin:"",legendMax:"",getValue:a=>a.dw.total,format:v=>v.toLocaleString()+" households",colorStops:[{t:0,r:59,g:130,b:246},{t:.25,r:59,g:130,b:246},{t:.5,r:59,g:130,b:246},{t:.75,r:59,g:130,b:246},{t:1,r:59,g:130,b:246}],gradient:"linear-gradient(90deg,#3b82f6,#3b82f6)",glowColor:"59,130,246",valueColor:"#3b82f6",isStacked:true},
+};
+
+let currentStat='income', isPieMode=false;
+
+// ================================================================
+// THREE.JS
+// ================================================================
+const container=document.getElementById('canvas-container');
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(50,window.innerWidth/window.innerHeight,0.1,2000);
+const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.2;
+container.appendChild(renderer.domElement);
+
+// ================================================================
+// MAP TILES
+// ================================================================
+const SG={lat:1.3521,lng:103.8198}, ZOOM=13, MS=140;
+function ll2t(la,ln,z){const n=2**z;return{x:Math.floor((ln+180)/360*n),y:Math.floor((1-Math.log(Math.tan(la*Math.PI/180)+1/Math.cos(la*Math.PI/180))/Math.PI)/2*n)};}
+function t2ll(x,y,z){const n=2**z;return{lng:x/n*360-180,lat:Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI};}
+const ct=ll2t(SG.lat,SG.lng,ZOOM),TR=4;
+const tl=t2ll(ct.x-TR,ct.y-TR,ZOOM),br=t2ll(ct.x+TR+1,ct.y+TR+1,ZOOM);
+const lnS=br.lng-tl.lng, laS=tl.lat-br.lat;
+function g2w(la,ln){return{x:((ln-tl.lng)/lnS-0.5)*MS,z:((tl.lat-la)/laS-0.5)*MS};}
+
+let tilesLoaded=0; const totalTiles=(2*TR+1)**2;
+const mapGroup=new THREE.Group();
+const tileMaterials=[]; // store for theme swap
+const tileCoords=[];    // store dx,dy for reload
+
+for(let dx=-TR;dx<=TR;dx++){for(let dy=-TR;dy<=TR;dy++){
+  const g=new THREE.PlaneGeometry(MS/(2*TR+1),MS/(2*TR+1));
+  const m=new THREE.MeshStandardMaterial({color:0x0a0a18,roughness:0.95,metalness:0.05});
+  const me=new THREE.Mesh(g,m);me.rotation.x=-Math.PI/2;
+  me.position.set(((dx+TR+0.5)/(2*TR+1)-0.5)*MS,-0.01,((dy+TR+0.5)/(2*TR+1)-0.5)*MS);
+  me.receiveShadow=true;mapGroup.add(me);
+  tileMaterials.push(m);
+  tileCoords.push({tx:ct.x+dx, ty:ct.y+dy});
+  new THREE.TextureLoader().load(`https://www.onemap.gov.sg/maps/tiles/Night/${ZOOM}/${ct.x+dx}/${ct.y+dy}.png`,t=>{t.minFilter=THREE.LinearFilter;m.map=t;m.color.set(0xffffff);m.needsUpdate=true;tilesLoaded++;document.getElementById('loadBar').style.width=(tilesLoaded/totalTiles*100)+'%';if(tilesLoaded>=totalTiles)setTimeout(()=>document.getElementById('loading').classList.add('hidden'),500);},undefined,()=>{tilesLoaded++;document.getElementById('loadBar').style.width=(tilesLoaded/totalTiles*100)+'%';if(tilesLoaded>=totalTiles)setTimeout(()=>document.getElementById('loading').classList.add('hidden'),500);});
+}}
+
+// Dark overlay mesh
+const ovMat=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:0.25});
+const ov=new THREE.Mesh(new THREE.PlaneGeometry(MS*1.5,MS*1.5),ovMat);
+ov.rotation.x=-Math.PI/2;ov.position.y=0.002;mapGroup.add(ov);scene.add(mapGroup);
+
+// ================================================================
+// 3D BUILDINGS from OSM Buildings GeoJSON tiles
+// ================================================================
+const buildingGroup = new THREE.Group();
+scene.add(buildingGroup);
+
+const bldgMat = new THREE.MeshPhysicalMaterial({
+  color: 0x3a3a5c, roughness: 0.7, metalness: 0.2,
+  transparent: true, opacity: 0.55,
+  emissive: new THREE.Color(0x1a1a3a).multiplyScalar(0.15),
+});
+const bldgMatLight = new THREE.MeshPhysicalMaterial({
+  color: 0xb8b8c8, roughness: 0.6, metalness: 0.15,
+  transparent: true, opacity: 0.5,
+  emissive: new THREE.Color(0x888898).multiplyScalar(0.05),
+});
+
+// We load building tiles at zoom 15 for the Singapore CBD/downtown core
+// and key town centres to add city silhouette without overwhelming perf
+const BLDG_ZOOM = 15;
+const bldgCenter = ll2t(SG.lat, SG.lng, BLDG_ZOOM);
+// Tile bounds for building loading (wider area)
+const bldgTL = t2ll(bldgCenter.x - 4, bldgCenter.y - 3, BLDG_ZOOM);
+const bldgBR = t2ll(bldgCenter.x + 5, bldgCenter.y + 4, BLDG_ZOOM);
+const bldgLnS = bldgBR.lng - bldgTL.lng;
+const bldgLaS = bldgTL.lat - bldgBR.lat;
+
+function geoToWorldBldg(lat, lng) {
+  // Use the same projection as our map tiles
+  return {
+    x: ((lng - tl.lng) / lnS - 0.5) * MS,
+    z: ((tl.lat - lat) / laS - 0.5) * MS
+  };
+}
+
+// Height scale: 1 floor ≈ 3m, we scale to world units
+const HEIGHT_SCALE = 0.012; // meters to world units
+const DEFAULT_HEIGHT = 12;  // ~4 floors default
+let buildingsLoaded = 0;
+
+// Load a grid of building tiles around Singapore
+const bldgTilesToLoad = [];
+// Focus on key areas: CBD, Marina Bay, plus a wider spread
+for (let dx = -4; dx <= 4; dx++) {
+  for (let dy = -3; dy <= 3; dy++) {
+    bldgTilesToLoad.push({ tx: bldgCenter.x + dx, ty: bldgCenter.y + dy });
+  }
+}
+
+function loadBuildingTile(tx, ty) {
+  const servers = ['a', 'b', 'c', 'd'];
+  const s = servers[Math.floor(Math.random() * servers.length)];
+  const url = `https://${s}.data.osmbuildings.org/0.2/59fcc2e8/tile/${BLDG_ZOOM}/${tx}/${ty}.json`;
+
+  fetch(url)
+    .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(geojson => {
+      if (!geojson.features) return;
+
+      // Batch geometry for performance
+      const positions = [];
+      const indices = [];
+      let vertOffset = 0;
+
+      geojson.features.forEach(feature => {
+        if (!feature.geometry || feature.geometry.type !== 'Polygon') return;
+        const coords = feature.geometry.coordinates[0]; // outer ring
+        if (!coords || coords.length < 4) return;
+
+        // Determine height
+        const props = feature.properties || {};
+        let height = DEFAULT_HEIGHT;
+        if (props.height) height = parseFloat(props.height) || DEFAULT_HEIGHT;
+        else if (props.levels) height = (parseFloat(props.levels) || 4) * 3;
+        else if (props.minHeight) height = parseFloat(props.minHeight) + 12;
+
+        const h = height * HEIGHT_SCALE;
+        if (h < 0.01) return;
+
+        // Convert coordinates to world positions
+        const pts = coords.map(c => geoToWorldBldg(c[1], c[0]));
+
+        // Create walls (extruded sides)
+        for (let i = 0; i < pts.length - 1; i++) {
+          const p1 = pts[i], p2 = pts[i + 1];
+          const vi = vertOffset;
+          // 4 vertices per wall quad
+          positions.push(p1.x, 0, p1.z);      // bottom-left
+          positions.push(p2.x, 0, p2.z);      // bottom-right
+          positions.push(p2.x, h, p2.z);      // top-right
+          positions.push(p1.x, h, p1.z);      // top-left
+          // 2 triangles
+          indices.push(vi, vi+1, vi+2, vi, vi+2, vi+3);
+          vertOffset += 4;
+        }
+
+        // Simple roof (just a flat cap using fan triangulation)
+        if (pts.length >= 3) {
+          const roofStart = vertOffset;
+          pts.forEach(p => { positions.push(p.x, h, p.z); vertOffset++; });
+          for (let i = 1; i < pts.length - 1; i++) {
+            indices.push(roofStart, roofStart + i, roofStart + i + 1);
+          }
+        }
+      });
+
+      if (positions.length === 0) return;
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.setIndex(indices);
+      geo.computeVertexNormals();
+
+      const mesh = new THREE.Mesh(geo, bldgMat);
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      buildingGroup.add(mesh);
+    })
+    .catch(() => {});  // silently fail for tiles with no data
+}
+
+// Stagger loading to avoid overwhelming the network
+let bldgIdx = 0;
+function loadNextBuildingBatch() {
+  const BATCH = 3;
+  for (let i = 0; i < BATCH && bldgIdx < bldgTilesToLoad.length; i++, bldgIdx++) {
+    const { tx, ty } = bldgTilesToLoad[bldgIdx];
+    loadBuildingTile(tx, ty);
+  }
+  if (bldgIdx < bldgTilesToLoad.length) {
+    setTimeout(loadNextBuildingBatch, 200);
+  }
+}
+// Start loading buildings after map tiles finish
+function startBuildingLoad() {
+  if (tilesLoaded >= totalTiles) {
+    setTimeout(loadNextBuildingBatch, 800);
+  } else {
+    setTimeout(startBuildingLoad, 500);
+  }
+}
+startBuildingLoad();
+
+// ================================================================
+// THEME
+// ================================================================
+let isDark = true;
+const ambientLight = new THREE.AmbientLight(0x334466, 0.6);
+scene.add(ambientLight);
+const mainLight = new THREE.DirectionalLight(0xffeedd, 1.2);
+mainLight.position.set(40,60,30);mainLight.castShadow=true;
+mainLight.shadow.mapSize.set(2048,2048);
+mainLight.shadow.camera.left=-80;mainLight.shadow.camera.right=80;mainLight.shadow.camera.top=80;mainLight.shadow.camera.bottom=-80;
+scene.add(mainLight);
+const fillLight = new THREE.DirectionalLight(0x4488ff, 0.35);
+fillLight.position.set(-30,40,-20); scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0xff6633, 0.25);
+rimLight.position.set(0,20,-50); scene.add(rimLight);
+scene.fog = new THREE.FogExp2(0x07070d, 0.004);
+
+function toggleTheme() {
+  isDark = !isDark;
+  document.body.classList.toggle('light', !isDark);
+  document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+  document.getElementById('themeLabel').textContent = isDark ? 'Dark' : 'Light';
+
+  // Reload map tiles
+  const tileUrl = isDark
+    ? `https://www.onemap.gov.sg/maps/tiles/Night/${ZOOM}`
+    : `https://www.onemap.gov.sg/maps/tiles/Default/${ZOOM}`;
+  tileMaterials.forEach((m, i) => {
+    const {tx, ty} = tileCoords[i];
+    m.color.set(isDark ? 0x0a0a18 : 0xd8d8e0);
+    m.map = null;
+    m.needsUpdate = true;
+    new THREE.TextureLoader().load(
+      `${tileUrl}/${tx}/${ty}.png`,
+      tex => { tex.minFilter = THREE.LinearFilter; m.map = tex; m.color.set(0xffffff); m.needsUpdate = true; }
+    );
+  });
+
+  // Overlay - no white wash in light mode, just remove the dark overlay
+  ovMat.opacity = isDark ? 0.25 : 0.0;
+  ovMat.color.set(0x000000);
+
+  // Lighting - keep it moderate in light mode so map stays visible
+  ambientLight.color.set(isDark ? 0x334466 : 0x667788);
+  ambientLight.intensity = isDark ? 0.6 : 0.7;
+  mainLight.intensity = isDark ? 1.2 : 1.0;
+  mainLight.color.set(isDark ? 0xffeedd : 0xeeeef4);
+  fillLight.intensity = isDark ? 0.35 : 0.25;
+  rimLight.intensity = isDark ? 0.25 : 0.1;
+
+  // Fog - subtle in light mode, not white
+  scene.fog.color.set(isDark ? 0x07070d : 0xd0d0d8);
+  scene.fog.density = isDark ? 0.004 : 0.002;
+
+  // Renderer - don't blow out in light mode
+  renderer.toneMappingExposure = isDark ? 1.2 : 1.0;
+
+  // Buildings material swap
+  buildingGroup.children.forEach(mesh => {
+    mesh.material = isDark ? bldgMat : bldgMatLight;
+  });
+}
+
+// ================================================================
+// COLOR
+// ================================================================
+function getColor(stat,val){const c=STATS[stat],vs=AREAS.map(a=>c.getValue(a)),mn=Math.min(...vs),mx=Math.max(...vs),t=Math.max(0,Math.min(1,(val-mn)/(mx-mn))),s=c.colorStops;let lo=s[0],hi=s[s.length-1];for(let i=0;i<s.length-1;i++){if(t>=s[i].t&&t<=s[i+1].t){lo=s[i];hi=s[i+1];break;}}const lt=(t-lo.t)/(hi.t-lo.t);return new THREE.Color(`rgb(${Math.round(lo.r+(hi.r-lo.r)*lt)},${Math.round(lo.g+(hi.g-lo.g)*lt)},${Math.round(lo.b+(hi.b-lo.b)*lt)})`);}
+
+// ================================================================
+// BARS
+// ================================================================
+const barGroup=new THREE.Group(),bars=[],rings=[],caps=[];
+const BH=28,BS=1.8;
+AREAS.forEach((a,i)=>{
+  const p=g2w(a.lat,a.lng),c=STATS[currentStat],v=c.getValue(a),vs=AREAS.map(x=>c.getValue(x)),mx=Math.max(...vs),h=(v/mx)*BH,cl=getColor(currentStat,v);
+  const g=new THREE.BoxGeometry(BS,1,BS);g.translate(0,0.5,0);
+  const mt=new THREE.MeshPhysicalMaterial({color:cl,roughness:0.2,metalness:0.3,clearcoat:0.5,clearcoatRoughness:0.3,transparent:true,opacity:0.92,emissive:cl.clone().multiplyScalar(0.12)});
+  const me=new THREE.Mesh(g,mt);me.position.set(p.x,0.01,p.z);me.scale.y=0.001;me.castShadow=true;me.userData={area:a,index:i,targetHeight:h};barGroup.add(me);bars.push(me);
+  const rg=new THREE.RingGeometry(BS*0.7,BS*1.1,32),rm=new THREE.MeshBasicMaterial({color:cl,transparent:true,opacity:0.2,side:THREE.DoubleSide});
+  const ri=new THREE.Mesh(rg,rm);ri.rotation.x=-Math.PI/2;ri.position.set(p.x,0.02,p.z);barGroup.add(ri);rings.push(ri);
+  const cg=new THREE.PlaneGeometry(BS*0.95,BS*0.95),cm=new THREE.MeshBasicMaterial({color:cl,transparent:true,opacity:0.55});
+  const ca=new THREE.Mesh(cg,cm);ca.rotation.x=-Math.PI/2;ca.position.set(p.x,0.03,p.z);barGroup.add(ca);caps.push(ca);
+});
+scene.add(barGroup);
+
+// ================================================================
+// 3D PIE CHARTS
+// ================================================================
+const pieGroup=new THREE.Group();pieGroup.visible=false;
+const pieCharts=[],pieMeshes=[];
+const PR=2.2,PH=1.2,PS=48;
+AREAS.forEach((area,idx)=>{
+  const grp=new THREE.Group();const pos=g2w(area.lat,area.lng);grp.position.set(pos.x,0.02,pos.z);
+  let startAngle=0;
+  ['en','zh','ms','ta','ot'].forEach(key=>{
+    const pct=area.lang[key]/100,angle=pct*Math.PI*2;if(pct<0.005){startAngle+=angle;return;}
+    const shape=new THREE.Shape();const steps=Math.max(4,Math.floor(PS*pct));shape.moveTo(0,0);
+    for(let s=0;s<=steps;s++){const a2=startAngle+(angle*s/steps);shape.lineTo(Math.cos(a2)*PR,Math.sin(a2)*PR);}shape.lineTo(0,0);
+    const geo=new THREE.ExtrudeGeometry(shape,{depth:PH,bevelEnabled:false});
+    const c=LANG_COLORS[key],color=new THREE.Color(c.hex);
+    const mat=new THREE.MeshPhysicalMaterial({color,roughness:0.25,metalness:0.2,clearcoat:0.4,clearcoatRoughness:0.3,transparent:true,opacity:0.9,emissive:color.clone().multiplyScalar(0.1)});
+    const mesh=new THREE.Mesh(geo,mat);mesh.rotation.x=-Math.PI/2;mesh.userData={area,langKey:key,pct:area.lang[key],index:idx};
+    grp.add(mesh);pieMeshes.push(mesh);startAngle+=angle;
+  });
+  const rg=new THREE.RingGeometry(PR,PR+0.3,48),rm=new THREE.MeshBasicMaterial({color:0xffc832,transparent:true,opacity:0.12,side:THREE.DoubleSide});
+  const ring=new THREE.Mesh(rg,rm);ring.rotation.x=-Math.PI/2;ring.position.y=0.01;grp.add(ring);
+  grp.scale.set(0.001,0.001,0.001);grp.userData={area,targetScale:1};pieGroup.add(grp);pieCharts.push(grp);
+});
+scene.add(pieGroup);
+
+// ================================================================
+// STACKED BARS (Dwelling Type)
+// ================================================================
+const stackGroup = new THREE.Group(); stackGroup.visible = false;
+const stackBars = []; // array of {grp, meshes:[hdb,condo,landed,ot], area}
+const DW_COLORS = {
+  hdb:    new THREE.Color('#3b82f6'),
+  condo:  new THREE.Color('#f59e0b'),
+  landed: new THREE.Color('#22c55e'),
+  ot:     new THREE.Color('#94a3b8'),
+};
+const maxDwTotal = Math.max(...AREAS.map(a => a.dw.total));
+
+AREAS.forEach((area, i) => {
+  const pos = g2w(area.lat, area.lng);
+  const grp = new THREE.Group();
+  grp.position.set(pos.x, 0.01, pos.z);
+  const totalH = (area.dw.total / maxDwTotal) * BH;
+  const segs = [
+    { key:'hdb', val:area.dw.hdb },
+    { key:'condo', val:area.dw.condo },
+    { key:'landed', val:area.dw.landed },
+    { key:'ot', val:area.dw.ot },
+  ];
+  let yOff = 0;
+  const meshes = [];
+  segs.forEach(seg => {
+    if (seg.val <= 0) { meshes.push(null); return; }
+    const segH = (seg.val / area.dw.total) * totalH;
+    const geo = new THREE.BoxGeometry(BS, segH, BS);
+    geo.translate(0, segH / 2, 0);
+    const color = DW_COLORS[seg.key];
+    const mat = new THREE.MeshPhysicalMaterial({
+      color, roughness: 0.25, metalness: 0.25, clearcoat: 0.4,
+      transparent: true, opacity: 0.9,
+      emissive: color.clone().multiplyScalar(0.1),
+    });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.y = yOff;
+    mesh.userData = { area, dwKey: seg.key, val: seg.val, pct: (seg.val / area.dw.total * 100).toFixed(1), index: i };
+    grp.add(mesh);
+    meshes.push(mesh);
+    yOff += segH;
+  });
+  grp.scale.set(0.001, 0.001, 0.001);
+  grp.userData = { area, targetScale: 1, totalH };
+  stackGroup.add(grp);
+  stackBars.push({ grp, meshes, area });
+});
+scene.add(stackGroup);
+
+// Flat list of stacked meshes for raycasting
+const stackMeshes = [];
+stackBars.forEach(sb => sb.meshes.forEach(m => { if (m) stackMeshes.push(m); }));
+
+let isStackedMode = false;
+
+// ================================================================
+// SWITCH STAT
+// ================================================================
+let transitionProgress=1,transitionStart=0;
+function switchStat(stat){
+  if(stat===currentStat)return;
+  document.querySelectorAll('.stat-btn').forEach(b=>b.classList.remove('active'));
+  const activeBtn=document.querySelector(`[data-stat="${stat}"]`);
+  if(activeBtn)activeBtn.classList.add('active');
+  const mSel=document.getElementById('mobileStatSelect');
+  if(mSel)mSel.value=stat;
+
+  const wasPie=isPieMode, wasStacked=isStackedMode;
+  isPieMode=(stat==='language');
+  isStackedMode=(stat==='hdb');
+  currentStat=stat;
+
+  // Hide all legends first
+  document.getElementById('barLegend').style.display='none';
+  document.getElementById('pieLegend').style.display='none';
+  document.getElementById('dwellingLegend').style.display='none';
+
+  if(isPieMode){
+    document.getElementById('pieLegend').style.display='block';
+    document.getElementById('mainTitle').textContent='Languages Spoken at Home';
+    document.getElementById('metricDesc').textContent='Language most frequently spoken at home by residents aged 5+. Each 3D pie shows the linguistic mix of a planning area.';
+    bars.forEach(b=>{b.userData.startScale=b.scale.y;b.userData.targetHeight=0;});
+    pieCharts.forEach(p=>{p.userData.targetScale=1;});
+    stackBars.forEach(sb=>{sb.grp.userData.targetScale=0.001;});
+    barGroup.visible=true;pieGroup.visible=true;
+  } else if(isStackedMode){
+    document.getElementById('dwellingLegend').style.display='block';
+    document.getElementById('mainTitle').textContent='Dwelling Type';
+    document.getElementById('metricDesc').textContent='Resident households by type of dwelling. Stacked bars show HDB, Condo, Landed, Others. Data: Census 2020 (data.gov.sg).';
+    bars.forEach(b=>{b.userData.startScale=b.scale.y;b.userData.targetHeight=0;});
+    stackBars.forEach(sb=>{sb.grp.userData.targetScale=1;});
+    if(wasPie) pieCharts.forEach(p=>{p.userData.targetScale=0.001;});
+    barGroup.visible=true;stackGroup.visible=true;
+  } else {
+    document.getElementById('barLegend').style.display='block';
+    const cfg=STATS[stat];document.getElementById('mainTitle').textContent=cfg.title;document.getElementById('metricDesc').textContent=cfg.desc;
+    document.getElementById('legendTitle').textContent=cfg.legendTitle;document.getElementById('legendBar').style.background=cfg.gradient;
+    document.getElementById('legMin').textContent=cfg.legendMin;document.getElementById('legMax').textContent=cfg.legendMax;
+    const vs=AREAS.map(a=>cfg.getValue(a)),mx=Math.max(...vs);
+    bars.forEach((bar,i)=>{bar.userData.targetHeight=(cfg.getValue(AREAS[i])/mx)*BH;bar.userData.startScale=bar.scale.y;});
+    barGroup.visible=true;
+    if(wasPie)pieCharts.forEach(p=>{p.userData.targetScale=0.001;});
+    if(wasStacked)stackBars.forEach(sb=>{sb.grp.userData.targetScale=0.001;});
+  }
+  transitionProgress=0;transitionStart=performance.now();updateRanking();
+}
+
+function updateRanking(){
+  const panel=document.getElementById('rankingPanel');
+  if(isPieMode){
+    const sorted=AREAS.map(a=>({name:a.name,val:a.lang.en})).sort((a,b)=>b.val-a.val).slice(0,5);
+    panel.innerHTML='<div class="ranking-title">Top 5 — English at Home</div>'+sorted.map((item,idx)=>`<div class="ranking-item"><span class="rank-num">${idx+1}</span><span class="rank-name">${item.name}</span><span class="rank-val">${item.val}%</span></div>`).join('');
+  } else if(isStackedMode){
+    const sorted=AREAS.map(a=>({name:a.name,val:(a.dw.hdb/a.dw.total*100)})).sort((a,b)=>b.val-a.val).slice(0,5);
+    panel.innerHTML='<div class="ranking-title">Top 5 — HDB %</div>'+sorted.map((item,idx)=>`<div class="ranking-item"><span class="rank-num">${idx+1}</span><span class="rank-name">${item.name}</span><span class="rank-val">${item.val.toFixed(1)}%</span></div>`).join('');
+  } else {
+    const cfg=STATS[currentStat],sorted=AREAS.map(a=>({name:a.name,val:cfg.getValue(a)})).sort((a,b)=>b.val-a.val).slice(0,5);
+    panel.innerHTML=`<div class="ranking-title">Top 5 — ${cfg.title}</div>`+sorted.map((item,idx)=>`<div class="ranking-item"><span class="rank-num">${idx+1}</span><span class="rank-name">${item.name}</span><span class="rank-val">${cfg.format(item.val)}</span></div>`).join('');
+  }
+}
+updateRanking();
+
+// ================================================================
+// CAMERA
+// ================================================================
+let camAngle=-0.4,camElev=0.75,camDist=110,camTarget=new THREE.Vector3(0,5,5);
+function updateCamera(){camera.position.set(camTarget.x+camDist*Math.cos(camElev)*Math.sin(camAngle),camTarget.y+camDist*Math.sin(camElev),camTarget.z+camDist*Math.cos(camElev)*Math.cos(camAngle));camera.lookAt(camTarget);}
+updateCamera();
+
+let dragging=false,panning=false,lastM={x:0,y:0};
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===2)panning=true;else dragging=true;lastM={x:e.clientX,y:e.clientY};});
+window.addEventListener('mouseup',()=>{dragging=false;panning=false;});
+window.addEventListener('mousemove',e=>{
+  const dx=e.clientX-lastM.x,dy=e.clientY-lastM.y;
+  if(dragging){camAngle-=dx*0.005;camElev=Math.max(0.15,Math.min(1.4,camElev+dy*0.005));updateCamera();}
+  if(panning){camTarget.x-=dx*0.12*Math.cos(camAngle);camTarget.z+=dx*0.12*Math.sin(camAngle);camTarget.z-=dy*0.12*Math.cos(camAngle);camTarget.x-=dy*0.12*Math.sin(camAngle);updateCamera();}
+  lastM={x:e.clientX,y:e.clientY};
+});
+renderer.domElement.addEventListener('wheel',e=>{camDist=Math.max(10,Math.min(350,camDist+e.deltaY*0.06));updateCamera();e.preventDefault();},{passive:false});
+renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+let lastTouch=null,lastTouchDist=null;
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length===1)lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};else if(e.touches.length===2)lastTouchDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);});
+renderer.domElement.addEventListener('touchmove',e=>{e.preventDefault();if(e.touches.length===1&&lastTouch){camAngle-=(e.touches[0].clientX-lastTouch.x)*0.005;camElev=Math.max(0.15,Math.min(1.4,camElev+(e.touches[0].clientY-lastTouch.y)*0.005));lastTouch={x:e.touches[0].clientX,y:e.touches[0].clientY};updateCamera();}else if(e.touches.length===2&&lastTouchDist){const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);camDist=Math.max(10,Math.min(350,camDist*lastTouchDist/d));lastTouchDist=d;updateCamera();}},{passive:false});
+renderer.domElement.addEventListener('touchend',()=>{lastTouch=null;lastTouchDist=null;});
+
+// ================================================================
+// RAYCASTER
+// ================================================================
+const raycaster=new THREE.Raycaster(),mouseV=new THREE.Vector2();
+let hoveredBar=null;
+window.addEventListener('mousemove',e=>{
+  mouseV.x=(e.clientX/window.innerWidth)*2-1;mouseV.y=-(e.clientY/window.innerHeight)*2+1;
+  raycaster.setFromCamera(mouseV,camera);
+  const tooltip=document.getElementById('tooltip');
+  const DW_NAMES={hdb:'HDB Flats',condo:'Condos & Apts',landed:'Landed',ot:'Others'};
+  const DW_HEX={hdb:'#3b82f6',condo:'#f59e0b',landed:'#22c55e',ot:'#94a3b8'};
+
+  if(isStackedMode){
+    const hits=raycaster.intersectObjects(stackMeshes);
+    stackMeshes.forEach(m=>{const c=DW_COLORS[m.userData.dwKey];m.material.emissive=c.clone().multiplyScalar(0.1);});
+    if(hits.length>0){
+      const hit=hits[0].object,area=hit.userData.area;
+      hit.material.emissive.set(0xffffff).multiplyScalar(0.3);
+      document.getElementById('ttName').textContent=area.name;
+      document.getElementById('ttLabel').textContent='Dwelling Type';
+      document.getElementById('ttValue').textContent=DW_NAMES[hit.userData.dwKey]+': '+hit.userData.pct+'%';
+      document.getElementById('ttValue').style.color=DW_HEX[hit.userData.dwKey];
+      document.getElementById('ttSecondary').textContent=area.dw.total.toLocaleString()+' total households';
+      const ld=document.getElementById('ttLang');ld.style.display='block';ld.innerHTML='';
+      ['hdb','condo','landed','ot'].forEach(key=>{
+        const val=area.dw[key]; if(val<=0)return;
+        const pct=(val/area.dw.total*100).toFixed(1);
+        const isCur=(key===hit.userData.dwKey);
+        ld.innerHTML+=`<div class="lang-row"><div class="lang-swatch" style="background:${DW_HEX[key]};${isCur?'box-shadow:0 0 6px '+DW_HEX[key]:''}"></div><div class="lang-name">${DW_NAMES[key]}</div><div class="lang-pct" style="${isCur?'color:'+DW_HEX[key]+';font-size:13px':''}">${val.toLocaleString()} (${pct}%)</div></div>`;
+      });
+      tooltip.classList.add('visible');let tx=e.clientX+16,ty=e.clientY-40;tooltip.style.left=tx+'px';tooltip.style.top=ty+'px';
+      const r=tooltip.getBoundingClientRect();if(r.right>window.innerWidth-10)tooltip.style.left=(e.clientX-r.width-16)+'px';if(r.bottom>window.innerHeight-10)tooltip.style.top=(e.clientY-r.height-16)+'px';
+    } else {tooltip.classList.remove('visible');document.getElementById('ttLang').style.display='none';}
+  } else if(isPieMode){
+    const hits=raycaster.intersectObjects(pieMeshes);
+    pieMeshes.forEach(m=>{m.material.emissive=new THREE.Color(LANG_COLORS[m.userData.langKey].hex).multiplyScalar(0.1);});
+    if(hits.length>0){
+      const hit=hits[0].object,area=hit.userData.area;
+      hit.material.emissive.set(0xffffff).multiplyScalar(0.35);
+      document.getElementById('ttName').textContent=area.name;document.getElementById('ttLabel').textContent='Languages at Home';
+      document.getElementById('ttValue').textContent=LANG_NAMES[hit.userData.langKey]+': '+hit.userData.pct+'%';
+      document.getElementById('ttValue').style.color=LANG_COLORS[hit.userData.langKey].hex;
+      document.getElementById('ttSecondary').textContent=area.dw.total.toLocaleString()+' households';
+      const ld=document.getElementById('ttLang');ld.style.display='block';ld.innerHTML='';
+      ['en','zh','ms','ta','ot'].forEach(key=>{if(area.lang[key]<0.5)return;const isCur=(key===hit.userData.langKey);
+        ld.innerHTML+=`<div class="lang-row"><div class="lang-swatch" style="background:${LANG_COLORS[key].hex};${isCur?'box-shadow:0 0 6px '+LANG_COLORS[key].hex:''}"></div><div class="lang-name">${LANG_NAMES[key]}</div><div class="lang-pct" style="${isCur?'color:'+LANG_COLORS[key].hex+';font-size:13px':''}">${area.lang[key]}%</div></div>`;});
+      tooltip.classList.add('visible');let tx=e.clientX+16,ty=e.clientY-40;tooltip.style.left=tx+'px';tooltip.style.top=ty+'px';
+      const r=tooltip.getBoundingClientRect();if(r.right>window.innerWidth-10)tooltip.style.left=(e.clientX-r.width-16)+'px';if(r.bottom>window.innerHeight-10)tooltip.style.top=(e.clientY-r.height-16)+'px';
+    } else {tooltip.classList.remove('visible');document.getElementById('ttLang').style.display='none';}
+  } else {
+    const hits=raycaster.intersectObjects(bars);
+    if(hits.length>0){
+      const bar=hits[0].object,area=bar.userData.area,cfg=STATS[currentStat],val=cfg.getValue(area);
+      if(hoveredBar&&hoveredBar!==bar){hoveredBar.material.emissive=getColor(currentStat,cfg.getValue(hoveredBar.userData.area)).clone().multiplyScalar(0.12);}
+      hoveredBar=bar;bar.material.emissive.set(0xffffff).multiplyScalar(0.25);
+      document.getElementById('ttName').textContent=area.name;document.getElementById('ttLabel').textContent=cfg.legendTitle;
+      document.getElementById('ttValue').textContent=cfg.format(val);document.getElementById('ttValue').style.color=cfg.valueColor;
+      const sec=[];if(currentStat!=='income')sec.push('Income: S$'+area.income.toLocaleString()+'/mo');if(currentStat!=='population')sec.push('Households: '+area.dw.total.toLocaleString());if(currentStat!=='elderly')sec.push('Elderly: '+area.elderly+'%');
+      document.getElementById('ttSecondary').textContent=sec.slice(0,2).join(' · ');document.getElementById('ttLang').style.display='none';
+      tooltip.classList.add('visible');let tx=e.clientX+16,ty=e.clientY-40;tooltip.style.left=tx+'px';tooltip.style.top=ty+'px';
+      const r=tooltip.getBoundingClientRect();if(r.right>window.innerWidth-10)tooltip.style.left=(e.clientX-r.width-16)+'px';if(r.bottom>window.innerHeight-10)tooltip.style.top=(e.clientY-r.height-16)+'px';
+    } else {if(hoveredBar){hoveredBar.material.emissive=getColor(currentStat,STATS[currentStat].getValue(hoveredBar.userData.area)).clone().multiplyScalar(0.12);hoveredBar=null;}tooltip.classList.remove('visible');}
+  }
+});
+
+// ================================================================
+// PARTICLES
+// ================================================================
+const pC=200,pG=new THREE.BufferGeometry(),pP=new Float32Array(pC*3),pSp=[];
+for(let i=0;i<pC;i++){pP[i*3]=(Math.random()-0.5)*MS;pP[i*3+1]=Math.random()*30+1;pP[i*3+2]=(Math.random()-0.5)*MS;pSp.push(0.008+Math.random()*0.02);}
+pG.setAttribute('position',new THREE.BufferAttribute(pP,3));
+const pM=new THREE.PointsMaterial({color:0x26d0ce,size:0.2,transparent:true,opacity:0.3,blending:THREE.AdditiveBlending});
+scene.add(new THREE.Points(pG,pM));
+
+// ================================================================
+// ANIMATION
+// ================================================================
+const startTime=performance.now();let animStarted=false;
+function easeE(t){if(t===0||t===1)return t;return Math.pow(2,-10*t)*Math.sin((t*10-0.75)*2*Math.PI/3)+1;}
+function easeC(t){return 1-Math.pow(1-t,3);}
+
+function animate(){
+  requestAnimationFrame(animate);
+  const now=performance.now(),elapsed=(now-startTime)/1000;
+  if(tilesLoaded>=totalTiles&&!animStarted)animStarted=true;
+
+  if(transitionProgress<1){
+    transitionProgress=Math.min(1,(now-transitionStart)/800);const ease=easeC(transitionProgress);
+    if(isPieMode||isStackedMode){
+      // Shrink regular bars
+      bars.forEach((b,i)=>{const s=b.userData.startScale||b.scale.y;b.scale.y=Math.max(0.001,s*(1-ease));caps[i].position.y=b.scale.y+0.03;rings[i].material.opacity=0.2*(1-ease);});
+      if(ease>0.95)barGroup.visible=false;
+      // Grow pies or stacked
+      if(isPieMode) pieCharts.forEach(p=>{p.scale.setScalar(0.001+(p.userData.targetScale-0.001)*ease);});
+      if(isStackedMode) stackBars.forEach(sb=>{sb.grp.scale.setScalar(0.001+(sb.grp.userData.targetScale-0.001)*ease);});
+      // Shrink the other special mode
+      if(isPieMode) stackBars.forEach(sb=>{if(sb.grp.userData.targetScale<0.01)sb.grp.scale.setScalar(Math.max(0.001,sb.grp.scale.x*(1-ease)));});
+      if(isStackedMode) pieCharts.forEach(p=>{if(p.userData.targetScale<0.01)p.scale.setScalar(Math.max(0.001,p.scale.x*(1-ease)));});
+      if(ease>0.95){
+        if(!isPieMode&&pieCharts[0]&&pieCharts[0].userData.targetScale<0.01) pieGroup.visible=false;
+        if(!isStackedMode&&stackBars[0]&&stackBars[0].grp.userData.targetScale<0.01) stackGroup.visible=false;
+      }
+    } else {
+      bars.forEach((b,i)=>{const t2=b.userData.targetHeight,s=b.userData.startScale||0.001;b.scale.y=s+(t2-s)*ease;
+        const cfg=STATS[currentStat],v=cfg.getValue(AREAS[i]),cl=getColor(currentStat,v);
+        b.material.color.lerp(cl,0.1);b.material.emissive=cl.clone().multiplyScalar(0.12);
+        rings[i].material.color.lerp(cl,0.1);rings[i].material.opacity=0.2;caps[i].material.color.lerp(cl,0.1);caps[i].position.y=b.scale.y+0.03;});
+      pieCharts.forEach(p=>{if(p.userData.targetScale<0.01)p.scale.setScalar(Math.max(0.001,p.scale.x*(1-ease)));});
+      stackBars.forEach(sb=>{if(sb.grp.userData.targetScale<0.01)sb.grp.scale.setScalar(Math.max(0.001,sb.grp.scale.x*(1-ease)));});
+      if(ease>0.95){
+        if(pieCharts[0]&&pieCharts[0].userData.targetScale<0.01) pieGroup.visible=false;
+        if(stackBars[0]&&stackBars[0].grp.userData.targetScale<0.01) stackGroup.visible=false;
+      }
+    }
+    if(isPieMode)pM.color.lerp(new THREE.Color('#ffc832'),0.05);
+    else if(isStackedMode)pM.color.lerp(new THREE.Color('#3b82f6'),0.05);
+    else{const rgb=STATS[currentStat].glowColor.split(',').map(Number);pM.color.lerp(new THREE.Color(`rgb(${rgb[0]},${rgb[1]},${rgb[2]})`),0.05);}
+  } else if(animStarted&&!isPieMode&&!isStackedMode){
+    bars.forEach((b,i)=>{if(b.scale.y<b.userData.targetHeight*0.99){const d=i*0.05,t2=Math.max(0,Math.min(1,(elapsed-1-d)/0.8));b.scale.y=Math.max(0.001,easeE(t2)*b.userData.targetHeight);caps[i].position.y=b.scale.y+0.03;}});
+  } else if(animStarted&&isPieMode){
+    pieCharts.forEach((p,i)=>{if(p.scale.x<0.99){const d=i*0.04,t2=Math.max(0,Math.min(1,(elapsed-1-d)/0.6));p.scale.setScalar(Math.max(0.001,easeC(t2)));}});
+  } else if(animStarted&&isStackedMode){
+    stackBars.forEach((sb,i)=>{if(sb.grp.scale.x<0.99){const d=i*0.04,t2=Math.max(0,Math.min(1,(elapsed-1-d)/0.6));sb.grp.scale.setScalar(Math.max(0.001,easeC(t2)));}});
+  }
+
+  const pos=pG.attributes.position.array;
+  for(let i=0;i<pC;i++){pos[i*3+1]+=pSp[i];if(pos[i*3+1]>35)pos[i*3+1]=1;}
+  pG.attributes.position.needsUpdate=true;
+  if(!dragging&&!panning){camAngle+=0.0005;updateCamera();}
+  renderer.render(scene,camera);
+}
+animate();
+window.addEventListener('resize',()=>{camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);});
+
+// ================================================================
+// DATA TABLE
+// ================================================================
+let tableVisible = false;
+let tableSortCol = 'name';
+let tableSortAsc = true;
+
+function toggleTable() {
+  tableVisible = !tableVisible;
+  const overlay = document.getElementById('tableOverlay');
+  if (tableVisible) {
+    renderTable();
+    overlay.classList.add('visible');
+  } else {
+    overlay.classList.remove('visible');
+  }
+}
+
+function renderTable() {
+  const table = document.getElementById('dataTable');
+
+  const columns = [
+    { key:'name',      label:'Planning Area',  fmt:v=>v,                          isNum:false },
+    { key:'income',    label:'Median Income',   fmt:v=>'S$'+v.toLocaleString(),    isNum:true },
+    { key:'dw_total',  label:'Households',      fmt:v=>v.toLocaleString(),         isNum:true, getVal:a=>a.dw.total },
+    { key:'density',   label:'Density /km²',    fmt:v=>Math.round(v).toLocaleString(), isNum:true, getVal:a=>Math.round(a.dw.total/a.area) },
+    { key:'households',label:'Households',      fmt:v=>v.toLocaleString(),         isNum:true },
+    { key:'elderly',   label:'Elderly %',       fmt:v=>v.toFixed(1)+'%',           isNum:true },
+    { key:'hdb',       label:'HDB %',           fmt:v=>v.toFixed(1)+'%',           isNum:true },
+    { key:'lang_en',   label:'English %',       fmt:v=>v.toFixed(1)+'%',           isNum:true, getVal:a=>a.lang.en },
+    { key:'lang_zh',   label:'Mandarin %',      fmt:v=>v.toFixed(1)+'%',           isNum:true, getVal:a=>a.lang.zh },
+    { key:'lang_ms',   label:'Malay %',         fmt:v=>v.toFixed(1)+'%',           isNum:true, getVal:a=>a.lang.ms },
+    { key:'lang_ta',   label:'Tamil %',         fmt:v=>v.toFixed(1)+'%',           isNum:true, getVal:a=>a.lang.ta },
+  ];
+
+  // Sort data
+  const getValue = (area, col) => {
+    if (col.getVal) return col.getVal(area);
+    return area[col.key];
+  };
+
+  const sorted = [...AREAS].sort((a, b) => {
+    const col = columns.find(c => c.key === tableSortCol);
+    if (!col) return 0;
+    const va = getValue(a, col), vb = getValue(b, col);
+    if (typeof va === 'string') return tableSortAsc ? va.localeCompare(vb) : vb.localeCompare(va);
+    return tableSortAsc ? va - vb : vb - va;
+  });
+
+  let html = '<thead><tr>';
+  columns.forEach(col => {
+    const isSorted = tableSortCol === col.key;
+    const arrow = isSorted ? (tableSortAsc ? '▲' : '▼') : '▲';
+    html += `<th class="${isSorted?'sorted':''}" onclick="sortTable('${col.key}')">${col.label}<span class="sort-arrow">${arrow}</span></th>`;
+  });
+  html += '</tr></thead><tbody>';
+
+  sorted.forEach(area => {
+    html += '<tr>';
+    columns.forEach(col => {
+      const val = getValue(area, col);
+      html += `<td class="${col.isNum?'num':''}">${col.fmt(val)}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody>';
+  table.innerHTML = html;
+}
+
+function sortTable(colKey) {
+  if (tableSortCol === colKey) {
+    tableSortAsc = !tableSortAsc;
+  } else {
+    tableSortCol = colKey;
+    tableSortAsc = colKey === 'name'; // alpha ascending by default, numbers descending
+  }
+  renderTable();
+}
+</script>
+</body>
+</html>
