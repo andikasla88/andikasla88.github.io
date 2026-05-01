@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+<meta name="theme-color" content="#ff7e3d" />
+<title>About — ParkQuest SG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%E2%84%B9%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#a23f00;
+    --primary-container:#ff7e3d;
+    --primary-fixed:#ffdbcc;
+    --primary-fixed-dim:#ffb595;
+    --on-primary-container:#662500;
+    --secondary:#006e1c;
+    --secondary-container:#91f78e;
+    --secondary-fixed:#94f990;
+    --on-secondary-container:#00731e;
+    --tertiary:#ab2c5d;
+    --tertiary-container:#ff75a1;
+    --tertiary-fixed:#ffd9e1;
+    --tertiary-fixed-dim:#ffb1c5;
+    --surface:#f4fafd;
+    --surface-container:#e8eff1;
+    --on-surface:#161d1f;
+    --slate-100:#f1f5f9;
+    --slate-200:#e2e8f0;
+    --slate-400:#94a3b8;
+    --slate-500:#64748b;
+    --ink:#000;
+    --border-neo:3px solid #000;
+    --border-neo-sm:2px solid #000;
+    --shadow-neo:6px 6px 0 0 #000;
+    --shadow-neo-sm:4px 4px 0 0 #000;
+    --shadow-neo-lg:8px 8px 0 0 #000;
+    --nav-h:64px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;color:var(--on-surface);
+    font-family:'Plus Jakarta Sans','SF Pro Rounded',-apple-system,Segoe UI,Roboto,system-ui,sans-serif;
+    background:var(--surface);overscroll-behavior:none;}
+  body{min-height:100dvh;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0))}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  a{color:inherit}
+  .mono{font-family:'Space Mono',ui-monospace,Menlo,Consolas,monospace}
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;
+    font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;
+    display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;
+    -webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;
+  }
+  /* Topbar */
+  .topbar{
+    position:sticky;top:0;z-index:5;
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:var(--border-neo-sm);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0));
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1;text-decoration:none}
+  .brand-mark{
+    width:32px;height:32px;flex-shrink:0;
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    background:var(--secondary-container);display:grid;place-items:center;font-size:16px;
+  }
+  .brand-name{
+    font-weight:800;font-size:13px;color:var(--primary);
+    letter-spacing:-.02em;text-transform:uppercase;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .topbar .icon-btn-mini{
+    color:var(--primary-container);background:none;cursor:pointer;
+    display:grid;place-items:center;font-size:20px;text-decoration:none;
+  }
+  .topbar .icon-btn-mini:hover{opacity:.8}
+  @media (min-width:480px){
+    .topbar{padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0))}
+    .brand-mark{width:36px;height:36px;font-size:18px}
+    .brand-name{font-size:14px}
+  }
+  /* Main */
+  main{
+    padding:16px;max-width:880px;margin:0 auto;
+    display:flex;flex-direction:column;gap:22px;min-width:0;
+  }
+  @media (min-width:480px){ main{padding:20px;gap:32px} }
+  /* Hero bento */
+  .bento-hero{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
+  @media (min-width:720px){ .bento-hero{grid-template-columns:2fr 1fr;gap:20px} }
+  .hero-card{
+    position:relative;overflow:hidden;min-width:0;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:var(--primary-container);color:#fff;
+    padding:20px;min-height:200px;
+  }
+  @media (min-width:480px){ .hero-card{padding:28px;min-height:220px} }
+  .hero-card .caps{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    letter-spacing:.08em;text-transform:uppercase;color:rgba(0,0,0,.7);
+  }
+  .hero-card h1{
+    font-size:22px;font-weight:800;line-height:1.0;letter-spacing:-.02em;
+    text-transform:uppercase;margin:6px 0 12px;color:#000;
+    overflow-wrap:break-word;word-break:break-word;
+  }
+  @media (min-width:480px){ .hero-card h1{font-size:28px;margin:8px 0 16px} }
+  .hero-card p{
+    margin:0 0 14px;color:#000;font-size:11px;line-height:1.5;font-weight:500;
+    max-width:540px;
+  }
+  .hero-card .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .hero-bg-icon{
+    position:absolute;right:-30px;bottom:-30px;
+    opacity:.18;transform:rotate(-12deg);pointer-events:none;color:#000;line-height:1;
+  }
+  .hero-bg-icon .material-symbols-outlined{font-size:160px}
+  @media (min-width:480px){ .hero-bg-icon .material-symbols-outlined{font-size:220px} }
+  .info-card{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:#fff;padding:18px;min-width:0;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  @media (min-width:480px){ .info-card{padding:22px} }
+  .info-card h3{margin:0;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em}
+  .info-card .key-val{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:6px 0;border-bottom:var(--border-neo-sm);
+    font-family:'Space Mono',monospace;font-size:10px;font-weight:700;
+    text-transform:uppercase;letter-spacing:.04em;
+  }
+  .info-card .key-val:last-of-type{border-bottom:none}
+  .info-card .key-val .k{color:var(--slate-500)}
+  .info-card .key-val .v{color:#000;text-align:right}
+  /* Buttons */
+  .btn-neo{
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    padding:9px 16px;font-weight:800;font-size:11px;letter-spacing:.04em;
+    text-transform:uppercase;cursor:pointer;
+    border:var(--border-neo-sm);background:#fff;color:#000;
+    box-shadow:var(--shadow-neo-sm);text-decoration:none;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn-neo:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .btn-neo:active{transform:translate(2px,2px);box-shadow:none}
+  .btn-neo.black{background:#000;color:#fff;border:var(--border-neo-sm)}
+  .btn-neo.green{background:var(--secondary-container);color:#000;border:var(--border-neo-sm)}
+  .btn-neo .material-symbols-outlined{font-size:15px}
+  /* Section heads */
+  section h2{
+    font-size:18px;font-weight:800;text-transform:uppercase;
+    letter-spacing:-.02em;margin:0 0 12px;line-height:1;
+    overflow-wrap:break-word;
+  }
+  @media (min-width:480px){ section h2{font-size:21px;margin:0 0 16px} }
+  /* Step cards (How it works) */
+  .step-grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:720px){ .step-grid{grid-template-columns:repeat(3,1fr)} }
+  .step-card{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:#fff;padding:18px;min-width:0;
+    display:flex;flex-direction:column;gap:10px;
+    position:relative;
+  }
+  .step-card .step-num{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    color:var(--slate-500);letter-spacing:.08em;text-transform:uppercase;
+  }
+  .step-card .step-icon{
+    width:46px;height:46px;border:var(--border-neo);background:var(--primary-fixed);
+    display:grid;place-items:center;font-size:22px;
+  }
+  .step-card.green .step-icon{background:var(--secondary-fixed)}
+  .step-card.pink  .step-icon{background:var(--tertiary-fixed-dim)}
+  .step-card h4{
+    font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;margin:0;
+  }
+  .step-card p{
+    margin:0;font-size:11px;line-height:1.5;color:var(--slate-500);font-weight:500;
+  }
+  /* Task type cards */
+  .task-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}
+  @media (min-width:720px){ .task-grid{grid-template-columns:repeat(4,1fr)} }
+  .task-block{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:#fff;padding:16px;min-width:0;
+    display:flex;flex-direction:column;gap:10px;
+  }
+  .task-block .t-icon{
+    width:36px;height:36px;border:var(--border-neo-sm);
+    display:grid;place-items:center;font-size:18px;
+  }
+  .task-block.checkin .t-icon{background:var(--primary-fixed)}
+  .task-block.tree    .t-icon{background:var(--secondary-container)}
+  .task-block.victory .t-icon{background:var(--tertiary-fixed-dim)}
+  .task-block.squat   .t-icon{background:var(--primary-container)}
+  .task-block h4{
+    font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.01em;margin:0;
+  }
+  .task-block p{
+    margin:0;font-size:10px;line-height:1.45;color:var(--slate-500);font-weight:500;
+  }
+  /* Tech list */
+  .tech-list{
+    display:grid;grid-template-columns:1fr;gap:0;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);background:#fff;
+    overflow:hidden;
+  }
+  .tech-row{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 16px;border-bottom:var(--border-neo-sm);
+    text-decoration:none;color:#000;
+    transition:background .12s ease;
+  }
+  .tech-row:last-child{border-bottom:none}
+  .tech-row:hover{background:var(--primary-fixed)}
+  .tech-row .t-num{
+    font-family:'Space Mono',monospace;font-size:11px;font-weight:700;
+    width:26px;flex-shrink:0;color:var(--slate-500);
+  }
+  .tech-row .t-meta{flex:1;min-width:0}
+  .tech-row .t-name{
+    font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.01em;
+  }
+  .tech-row .t-role{
+    font-size:9px;color:var(--slate-500);font-weight:600;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    font-family:'Space Mono',monospace;text-transform:uppercase;letter-spacing:.04em;
+  }
+  .tech-row .material-symbols-outlined{color:var(--slate-400);flex-shrink:0;font-size:16px}
+  /* Privacy callout */
+  .privacy-card{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:var(--secondary-container);
+    padding:18px;display:flex;gap:14px;align-items:flex-start;min-width:0;
+  }
+  @media (min-width:480px){ .privacy-card{padding:22px;gap:18px} }
+  .privacy-card .p-icon{
+    width:40px;height:40px;border:var(--border-neo);background:#fff;
+    display:grid;place-items:center;font-size:20px;flex-shrink:0;
+  }
+  .privacy-card .p-meta{flex:1;min-width:0}
+  .privacy-card h3{
+    margin:0 0 6px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:-.005em;
+  }
+  .privacy-card p{
+    margin:0;font-size:11px;line-height:1.5;font-weight:500;color:#000;
+  }
+  .privacy-card ul{
+    margin:6px 0 0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;
+    font-size:11px;line-height:1.4;color:#000;font-weight:600;
+  }
+  .privacy-card ul li::before{
+    content:'✓ ';color:var(--secondary);font-weight:900;
+  }
+  /* Footer */
+  footer{
+    text-align:center;padding:14px 16px 10px;
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    color:var(--slate-500);text-transform:uppercase;letter-spacing:.06em;
+  }
+  footer a{color:var(--primary);text-decoration:underline;font-weight:700}
+  /* Bottom nav */
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;justify-content:space-around;align-items:center;gap:6px;
+    padding:8px 10px calc(12px + env(safe-area-inset-bottom,0));
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    border-top:var(--border-neo-sm);
+  }
+  @media (min-width:480px){
+    .bottom-nav{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0))}
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    text-decoration:none;color:var(--slate-400);
+    padding:5px 9px;flex:0 1 auto;
+    font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    cursor:pointer;background:none;
+    transition:color .15s ease;
+  }
+  @media (min-width:480px){
+    .nav-item{padding:5px 12px;font-size:9px;letter-spacing:.05em}
+  }
+  .nav-item.active{
+    color:var(--primary);
+    background:var(--primary-fixed);
+    border:var(--border-neo-sm);
+  }
+  .nav-item .material-symbols-outlined{font-size:18px}
+  .nav-item:hover{color:var(--primary-container)}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <div class="brand-mark">🌳</div>
+    <span class="brand-name">ParkQuest SG</span>
+  </a>
+  <a class="icon-btn-mini" href="creator.html" title="Build a quest">
+    <span class="material-symbols-outlined">add_circle</span>
+  </a>
+</header>
+
+<main>
+  <!-- Hero bento -->
+  <section class="bento-hero">
+    <div class="hero-card">
+      <p class="caps">About this app</p>
+      <h1>A Pocket<br>Park Adventure<br>Kit</h1>
+      <p>ParkQuest SG turns any Singapore park into a multi-stop check-in challenge. Drop pins, attach tasks, share a link — that's it. No accounts, no servers, no app store.</p>
+      <div class="actions">
+        <a class="btn-neo black" href="index.html">
+          <span class="material-symbols-outlined">explore</span>
+          Browse trails
+        </a>
+        <a class="btn-neo" href="creator.html">
+          <span class="material-symbols-outlined">handyman</span>
+          Build one
+        </a>
+      </div>
+      <div class="hero-bg-icon"><span class="material-symbols-outlined">park</span></div>
+    </div>
+    <div class="info-card">
+      <h3>Quick facts</h3>
+      <div class="key-val"><span class="k">Status</span><span class="v">v0.1 · Demo</span></div>
+      <div class="key-val"><span class="k">Stack</span><span class="v">Static · Client-only</span></div>
+      <div class="key-val"><span class="k">Hosted</span><span class="v">GitHub Pages</span></div>
+      <div class="key-val"><span class="k">Origin</span><span class="v">Singapore 🇸🇬</span></div>
+      <div class="key-val"><span class="k">License</span><span class="v">MIT-ish</span></div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section>
+    <h2>How it works</h2>
+    <div class="step-grid">
+      <div class="step-card">
+        <span class="step-num">Step 01</span>
+        <div class="step-icon">🛠️</div>
+        <h4>Build it</h4>
+        <p>Open the creator, name your quest, drop pins on the OneMap basemap, attach a task to each — check-in, photo, victory pose, or squats.</p>
+      </div>
+      <div class="step-card green">
+        <span class="step-num">Step 02</span>
+        <div class="step-icon">🔗</div>
+        <h4>Share it</h4>
+        <p>Hit publish. Your whole quest gets gzipped and stuffed into a single URL. Send the link, print the QR, post it on the noticeboard — wherever.</p>
+      </div>
+      <div class="step-card pink">
+        <span class="step-num">Step 03</span>
+        <div class="step-icon">🚶</div>
+        <h4>Walk it</h4>
+        <p>Open the link, walk the trail, collect stamps. Progress saves on your phone. Send your stamps back to friends as a sibling URL parameter.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Task types -->
+  <section>
+    <h2>Task types</h2>
+    <div class="task-grid">
+      <div class="task-block checkin">
+        <div class="t-icon">📍</div>
+        <h4>Check in</h4>
+        <p>Walk to the spot. Tap the stamp.</p>
+      </div>
+      <div class="task-block tree">
+        <div class="t-icon">🌳</div>
+        <h4>Tree photo</h4>
+        <p>Snap a tree. MediaPipe verifies on-device.</p>
+      </div>
+      <div class="task-block victory">
+        <div class="t-icon">✌️</div>
+        <h4>Victory pose</h4>
+        <p>Make a peace sign. Hold the gesture.</p>
+      </div>
+      <div class="task-block squat">
+        <div class="t-icon">🏋️</div>
+        <h4>Squat reps</h4>
+        <p>Pose detection counts your reps.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Privacy -->
+  <section>
+    <h2>Privacy by design</h2>
+    <div class="privacy-card">
+      <div class="p-icon">🔒</div>
+      <div class="p-meta">
+        <h3>Your data stays on your device</h3>
+        <p>There's no backend. The site is four static files served from a CDN — nothing to send your data to.</p>
+        <ul>
+          <li>No accounts, no analytics, no cookies, no tracking</li>
+          <li>Photos and progress live in your browser's localStorage</li>
+          <li>GPS is read live; never persisted, never transmitted</li>
+          <li>Camera streams stop the moment a task closes</li>
+          <li>Quest data lives in the URL — share only what you mean to</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tech stack -->
+  <section>
+    <h2>Built with</h2>
+    <div class="tech-list">
+      <a class="tech-row" href="https://maplibre.org" target="_blank" rel="noopener">
+        <span class="t-num">01</span>
+        <div class="t-meta">
+          <div class="t-name">MapLibre GL JS</div>
+          <div class="t-role">Vector + raster map rendering</div>
+        </div>
+        <span class="material-symbols-outlined">arrow_outward</span>
+      </a>
+      <a class="tech-row" href="https://www.onemap.gov.sg" target="_blank" rel="noopener">
+        <span class="t-num">02</span>
+        <div class="t-meta">
+          <div class="t-name">OneMap SG</div>
+          <div class="t-role">Singapore basemap tiles + place search</div>
+        </div>
+        <span class="material-symbols-outlined">arrow_outward</span>
+      </a>
+      <a class="tech-row" href="https://developers.google.com/mediapipe" target="_blank" rel="noopener">
+        <span class="t-num">03</span>
+        <div class="t-meta">
+          <div class="t-name">MediaPipe Tasks Vision</div>
+          <div class="t-role">On-device pose · hand · image classification</div>
+        </div>
+        <span class="material-symbols-outlined">arrow_outward</span>
+      </a>
+      <a class="tech-row" href="https://github.com/nodeca/pako" target="_blank" rel="noopener">
+        <span class="t-num">04</span>
+        <div class="t-meta">
+          <div class="t-name">Pako</div>
+          <div class="t-role">Gzip · keeps the URL payload small</div>
+        </div>
+        <span class="material-symbols-outlined">arrow_outward</span>
+      </a>
+      <a class="tech-row" href="https://github.com/kazuhikoarase/qrcode-generator" target="_blank" rel="noopener">
+        <span class="t-num">05</span>
+        <div class="t-meta">
+          <div class="t-name">qrcode-generator</div>
+          <div class="t-role">QR codes for the publish flow</div>
+        </div>
+        <span class="material-symbols-outlined">arrow_outward</span>
+      </a>
+    </div>
+  </section>
+
+  <footer>
+    Made in 🇸🇬 · No warranties · <a href="parkquest_tdd.md">Read the design doc</a>
+  </footer>
+</main>
+
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html">
+    <span class="material-symbols-outlined">explore</span>
+    <span>Explore</span>
+  </a>
+  <a class="nav-item" href="creator.html">
+    <span class="material-symbols-outlined">handyman</span>
+    <span>Build</span>
+  </a>
+  <a class="nav-item active" href="about.html">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">info</span>
+    <span>About</span>
+  </a>
+</nav>
+
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#ff7e3d" />
+<title>ParkQuest SG — Creator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%9B%A0%EF%B8%8F%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Neo M3 palette (mirrors index.html) */
+    --primary:#a23f00;
+    --primary-container:#ff7e3d;
+    --primary-fixed:#ffdbcc;
+    --primary-fixed-dim:#ffb595;
+    --on-primary:#ffffff;
+    --on-primary-container:#662500;
+    --secondary:#006e1c;
+    --secondary-container:#91f78e;
+    --secondary-fixed:#94f990;
+    --secondary-fixed-dim:#78dc77;
+    --on-secondary-container:#00731e;
+    --tertiary:#ab2c5d;
+    --tertiary-container:#ff75a1;
+    --tertiary-fixed:#ffd9e1;
+    --tertiary-fixed-dim:#ffb1c5;
+    --surface:#f4fafd;
+    --surface-container:#e8eff1;
+    --surface-container-low:#eef5f7;
+    --surface-container-high:#e2e9ec;
+    --on-surface:#161d1f;
+    --slate-100:#f1f5f9;
+    --slate-200:#e2e8f0;
+    --slate-300:#cbd5e1;
+    --slate-400:#94a3b8;
+    --slate-500:#64748b;
+    --ink:#000;
+    --border-neo:3px solid #000;
+    --border-neo-sm:2px solid #000;
+    --shadow-neo:6px 6px 0 0 #000;
+    --shadow-neo-sm:4px 4px 0 0 #000;
+    --shadow-neo-lg:8px 8px 0 0 #000;
+    --radius:0;
+    --nav-h:64px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;color:var(--on-surface);
+    font-family:'Plus Jakarta Sans','SF Pro Rounded',-apple-system,Segoe UI,Roboto,system-ui,sans-serif;
+    background:var(--surface);
+  }
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  input,textarea{font:inherit;color:inherit}
+  .mono{font-family:'Space Mono',ui-monospace,Menlo,Consolas,monospace}
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;
+    font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;
+    display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;
+    -webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;
+  }
+  .app{
+    display:grid;grid-template-columns:420px 1fr;
+    height:100vh;height:100dvh;
+    padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0));
+  }
+  @media (max-width:820px){
+    .app{grid-template-columns:1fr;grid-template-rows:minmax(280px, 55vh) 1fr}
+  }
+  /* Panel */
+  .panel{
+    background:#fff;overflow:auto;
+    border-right:var(--border-neo-sm);
+    display:flex;flex-direction:column;
+  }
+  .panel-head{
+    padding:14px 16px 12px;border-bottom:var(--border-neo-sm);
+    background:#fff;position:sticky;top:0;z-index:2;
+  }
+  @media (min-width:480px){ .panel-head{padding:16px 18px 12px} }
+  .panel-head .brand{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .panel-head .brand > div{min-width:0}
+  .panel-head .brand-mark{
+    width:36px;height:36px;flex-shrink:0;
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    background:var(--primary-container);display:grid;place-items:center;font-size:18px;
+  }
+  .panel-head h1{
+    margin:0;font-size:16px;font-weight:800;letter-spacing:-.02em;line-height:1;
+    text-transform:uppercase;color:var(--primary);
+  }
+  .panel-head .sub{
+    font-family:'Space Mono',monospace;font-size:9px;color:var(--slate-500);
+    font-weight:700;margin-top:3px;text-transform:uppercase;letter-spacing:.05em;
+  }
+  .stepper{display:flex;gap:5px;margin-top:10px}
+  @media (min-width:480px){ .stepper{gap:7px;margin-top:12px} }
+  .step{
+    flex:1;min-width:0;padding:6px 4px;border:var(--border-neo-sm);background:#fff;
+    font-weight:800;font-size:9px;text-align:center;text-transform:uppercase;
+    letter-spacing:.02em;color:#000;transition:all .2s ease;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  @media (min-width:480px){
+    .step{padding:7px 8px;font-size:10px;letter-spacing:.04em}
+  }
+  .step.active{
+    background:var(--primary-container);color:#fff;
+    box-shadow:var(--shadow-neo-sm);transform:translate(-1px,-1px);
+  }
+  .step.done{background:var(--secondary-container);color:#000}
+  .panel-body{padding:14px 16px 80px;flex:1;min-width:0}
+  @media (min-width:480px){ .panel-body{padding:18px 18px 100px} }
+  .field{margin-bottom:14px}
+  label{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    letter-spacing:.08em;color:#000;text-transform:uppercase;
+    display:block;margin-bottom:6px;
+  }
+  .input,select,textarea{
+    width:100%;padding:10px 12px;
+    border:var(--border-neo-sm);background:#fff;
+    font-size:12px;font-weight:600;
+    transition:box-shadow .12s ease, transform .1s ease;
+  }
+  .input:focus,select:focus,textarea:focus{
+    outline:none;box-shadow:var(--shadow-neo-sm);transform:translate(-1px,-1px);
+  }
+  textarea{min-height:60px;resize:vertical;font-family:inherit}
+  .row{display:flex;gap:8px;align-items:center}
+  .row > .input{flex:1}
+  .pills{display:flex;flex-wrap:wrap;gap:6px}
+  .pill{
+    padding:6px 12px;
+    border:var(--border-neo-sm);background:#fff;
+    font-weight:800;font-size:11px;cursor:pointer;color:#000;
+    text-transform:uppercase;letter-spacing:.02em;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .pill:hover{transform:translate(-1px,-1px);box-shadow:var(--shadow-neo-sm)}
+  .pill.sel{background:var(--primary-container);color:#fff;
+    transform:translate(-1px,-1px);box-shadow:var(--shadow-neo-sm)}
+  .btn{
+    padding:10px 14px;
+    border:var(--border-neo-sm);background:#fff;color:#000;
+    font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+    box-shadow:var(--shadow-neo-sm);
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .btn:active{transform:translate(2px,2px);box-shadow:none}
+  .btn.primary{background:var(--primary-container);color:#fff;border:var(--border-neo-sm)}
+  .btn.good{background:var(--secondary-container);color:#000;border:var(--border-neo-sm)}
+  .btn.ghost{background:transparent;border-color:#000;box-shadow:none}
+  .btn.ghost:hover{background:#000;color:#fff;box-shadow:none;transform:none}
+  .btn.block{display:block;width:100%}
+  /* search */
+  .search-list{
+    list-style:none;margin:8px 0 0;padding:0;max-height:240px;overflow:auto;
+    border:var(--border-neo-sm);background:#fff;
+    box-shadow:var(--shadow-neo-sm);display:none;
+  }
+  .search-list.show{display:block}
+  .search-list li{
+    padding:8px 10px;border-bottom:var(--border-neo-sm);
+    cursor:pointer;font-size:11px;font-weight:600;
+    transition:background .12s ease;
+  }
+  .search-list li:hover{background:var(--primary-fixed)}
+  .search-list li:last-child{border-bottom:none}
+  /* task list (panel) */
+  .task-card{
+    background:#fff;border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    padding:10px;margin-bottom:8px;
+    display:flex;gap:8px;align-items:flex-start;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .task-card:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .task-card .icon{
+    font-size:20px;width:34px;height:34px;flex-shrink:0;
+    border:var(--border-neo-sm);background:var(--primary-fixed);
+    display:grid;place-items:center;
+  }
+  .task-card .meta{flex:1;min-width:0}
+  .task-card .meta .name{font-weight:800;font-size:12px;text-transform:uppercase;letter-spacing:.01em}
+  .task-card .meta .sub{
+    font-family:'Space Mono',monospace;font-size:9px;color:var(--slate-500);
+    font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-top:2px;
+  }
+  .task-card .actions{display:flex;flex-direction:column;gap:3px}
+  .task-card .actions button{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    padding:2px 6px;border:var(--border-neo-sm);background:#fff;
+    transition:all .1s ease;
+  }
+  .task-card .actions button:hover{background:#000;color:#fff}
+  .task-card.editing{
+    background:var(--primary-fixed);
+    transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000;
+  }
+  /* footer actions */
+  .panel-foot{
+    position:sticky;bottom:0;padding:10px 14px;background:#fff;
+    border-top:var(--border-neo-sm);display:flex;gap:8px;
+  }
+  @media (min-width:480px){ .panel-foot{padding:12px 18px} }
+  .panel-foot .btn{padding:9px 10px;font-size:10px}
+  @media (min-width:480px){ .panel-foot .btn{padding:10px 14px;font-size:11px} }
+  /* Map */
+  .map-wrap{position:relative}
+  #map{position:absolute;inset:0;background:var(--surface-container-high)}
+  .map-hint{
+    position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;
+    background:#fff;border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    padding:5px 10px;font-weight:800;font-size:9px;
+    text-transform:uppercase;letter-spacing:.04em;
+    pointer-events:none;color:#000;
+    max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    text-align:center;
+  }
+  @media (min-width:480px){
+    .map-hint{top:14px;padding:6px 12px;font-size:10px}
+  }
+  .maplibregl-ctrl-attrib{font-size:9px;background:#fff!important;border:2px solid #000;border-radius:0!important;font-family:'Space Mono',monospace}
+  /* Pin (creator) — neo style: hard black border + offset shadow.
+     Do NOT set position:relative here — it overrides MapLibre's
+     .maplibregl-marker { position:absolute } and the marker drifts as
+     you zoom (inline transform applies from flow, not map origin). */
+  .cpin{
+    width:36px;height:39px;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 #000);
+  }
+  .cpin .body{
+    width:32px;height:32px;border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);background:var(--primary-container);
+    border:2.5px solid #000;margin:0 auto;
+  }
+  .cpin .num{
+    position:absolute;inset:0;display:grid;place-items:center;
+    color:#000;font-weight:900;font-size:14px;padding-bottom:6px;
+  }
+  .cpin.sel .body{background:var(--secondary-container)}
+  .radius-circle{
+    position:absolute;border:3px dashed #000;
+    background:rgba(255,126,61,.18);
+    border-radius:50%;pointer-events:none;
+    transform:translate(-50%,-50%);
+  }
+  /* Publish overlay */
+  .overlay{
+    position:fixed;inset:0;z-index:30;
+    background:rgba(0,0,0,.55);
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay.show{display:flex}
+  .pub-card{
+    width:100%;max-width:480px;background:#fff;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    padding:18px;max-height:85vh;overflow:auto;min-width:0;
+    position:relative;
+  }
+  @media (min-width:480px){ .pub-card{padding:22px;max-height:90vh} }
+  .pub-card > *{min-width:0;max-width:100%}
+  .pub-card h2{
+    margin:0 0 6px;font-size:19px;font-weight:800;letter-spacing:-.02em;
+    text-transform:uppercase;color:var(--primary);
+  }
+  .pub-card p{font-size:11px;font-weight:500;color:var(--slate-500);margin:0 0 10px}
+  .pub-card .url{
+    word-break:break-all;font-family:'Space Mono',monospace;
+    font-size:9px;background:#fff;border:var(--border-neo-sm);
+    padding:8px 10px;color:#000;
+  }
+  .qr{
+    width:240px;height:240px;background:#fff;border:var(--border-neo);
+    margin:12px auto;padding:10px;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;box-shadow:var(--shadow-neo-sm);
+  }
+  .qr canvas, .qr img, .qr svg{
+    display:block;width:100%;height:100%;
+    image-rendering:pixelated;image-rendering:crisp-edges;
+  }
+  /* Toast */
+  .toast{
+    position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);opacity:0;
+    background:#000;color:#fff;padding:8px 14px;
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+    transition:opacity .2s,transform .2s;z-index:51;
+    pointer-events:none;max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .helper{
+    font-family:'Space Mono',monospace;font-size:9px;color:var(--slate-500);
+    margin:5px 0 0;font-weight:700;line-height:1.4;
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .switch{
+    display:flex;gap:8px;align-items:center;
+    background:#fff;border:var(--border-neo-sm);
+    padding:8px 10px;font-size:11px;font-weight:600;
+  }
+  .pose-summary{
+    font-size:10px;color:#000;font-weight:600;
+    background:var(--primary-fixed);
+    border:var(--border-neo-sm);
+    padding:8px 10px;line-height:1.4;
+  }
+  /* Range slider — neo */
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;width:100%;height:32px;
+    background:transparent;cursor:pointer;
+  }
+  input[type=range]::-webkit-slider-runnable-track{
+    height:12px;border:var(--border-neo-sm);background:var(--slate-100);
+  }
+  input[type=range]::-moz-range-track{
+    height:12px;border:var(--border-neo-sm);background:var(--slate-100);
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;
+    width:24px;height:24px;background:var(--primary-container);
+    border:var(--border-neo-sm);box-shadow:2px 2px 0 0 #000;
+    margin-top:-8px;cursor:grab;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:24px;height:24px;background:var(--primary-container);
+    border:var(--border-neo-sm);box-shadow:2px 2px 0 0 #000;cursor:grab;border-radius:0;
+  }
+  /* Bottom nav (matches index.html splash) */
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;justify-content:space-around;align-items:center;gap:6px;
+    padding:8px 10px calc(12px + env(safe-area-inset-bottom,0));
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    border-top:var(--border-neo-sm);
+    height:calc(var(--nav-h) + env(safe-area-inset-bottom,0));
+  }
+  @media (min-width:480px){
+    .bottom-nav{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0))}
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    text-decoration:none;color:var(--slate-400);
+    padding:5px 9px;flex:0 1 auto;
+    font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    cursor:pointer;background:none;
+    transition:color .15s ease;
+  }
+  @media (min-width:480px){
+    .nav-item{padding:5px 12px;font-size:9px;letter-spacing:.05em}
+  }
+  .nav-item.active{
+    color:var(--primary);
+    background:var(--primary-fixed);
+    border:var(--border-neo-sm);
+  }
+  .nav-item .material-symbols-outlined{font-size:18px}
+  .nav-item:hover{color:var(--primary-container)}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="panel">
+    <div class="panel-head">
+      <div class="brand">
+        <div class="brand-mark">🛠️</div>
+        <div>
+          <h1>Quest Builder</h1>
+          <div class="sub">Make · Share · No accounts</div>
+        </div>
+      </div>
+      <div class="stepper">
+        <div class="step active" data-step="1">1 · Identify</div>
+        <div class="step" data-step="2">2 · Build</div>
+        <div class="step" data-step="3">3 · Publish</div>
+      </div>
+    </div>
+    <div class="panel-body" id="panelBody"></div>
+    <div class="panel-foot" id="panelFoot"></div>
+  </div>
+
+  <div class="map-wrap">
+    <div id="map"></div>
+    <div class="map-hint" id="mapHint">Pick a park to begin</div>
+  </div>
+</div>
+
+<nav class="bottom-nav">
+  <a class="nav-item" href="index.html">
+    <span class="material-symbols-outlined">explore</span>
+    <span>Explore</span>
+  </a>
+  <a class="nav-item active" href="creator.html">
+    <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">handyman</span>
+    <span>Build</span>
+  </a>
+  <a class="nav-item" href="about.html">
+    <span class="material-symbols-outlined">info</span>
+    <span>About</span>
+  </a>
+</nav>
+
+<!-- Publish overlay -->
+<div class="overlay" id="pubOverlay">
+  <div class="pub-card">
+    <h2>Quest published 🎉</h2>
+    <p style="margin:0 0 10px;color:var(--ink-2);font-size:14px">Anyone with this link can play it. Print the QR or share the URL.</p>
+    <div class="qr" id="qr"></div>
+    <div class="url" id="pubUrl"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn" id="pubCopy">Copy link</button>
+      <button class="btn" id="pubOpen">Open as player</button>
+      <button class="btn primary" id="pubClose">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script src="creator.js"></script>
+</body>
+</html>

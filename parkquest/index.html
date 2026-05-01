@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1" />
+<meta name="theme-color" content="#ff7e3d" />
+<title>ParkQuest SG</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0..1,0&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* Neo M3 palette */
+    --primary:#a23f00;
+    --primary-container:#ff7e3d;
+    --primary-fixed:#ffdbcc;
+    --primary-fixed-dim:#ffb595;
+    --on-primary:#ffffff;
+    --on-primary-container:#662500;
+    --secondary:#006e1c;
+    --secondary-container:#91f78e;
+    --secondary-fixed:#94f990;
+    --secondary-fixed-dim:#78dc77;
+    --on-secondary-container:#00731e;
+    --tertiary:#ab2c5d;
+    --tertiary-container:#ff75a1;
+    --tertiary-fixed:#ffd9e1;
+    --tertiary-fixed-dim:#ffb1c5;
+    --on-tertiary-container:#760038;
+    --surface:#f4fafd;
+    --surface-container:#e8eff1;
+    --surface-container-low:#eef5f7;
+    --surface-container-high:#e2e9ec;
+    --on-surface:#161d1f;
+    --slate-100:#f1f5f9;
+    --slate-200:#e2e8f0;
+    --slate-300:#cbd5e1;
+    --slate-400:#94a3b8;
+    --slate-500:#64748b;
+    /* Neo borders + offset shadows */
+    --ink:#000;
+    --ink-2:#161d1f;
+    --ink-3:#64748b;
+    --border-neo:3px solid #000;
+    --border-neo-sm:2px solid #000;
+    --shadow-neo:6px 6px 0 0 #000;
+    --shadow-neo-sm:4px 4px 0 0 #000;
+    --shadow-neo-lg:8px 8px 0 0 #000;
+    --radius:0;
+    /* Legacy aliases used by older rules */
+    --paper:#fff; --paper-2:var(--surface-container);
+    --accent:var(--primary-container); --accent-2:var(--primary);
+    --good:var(--secondary); --good-2:#005a17;
+    --surface-strong:#fff; --surface-line:#000;
+    --shadow:var(--shadow-neo-sm);
+    --shadow-lg:var(--shadow-neo);
+    --shadow-pink:var(--shadow-neo);
+    --shadow-emerald:var(--shadow-neo);
+    --grad-primary:#ff7e3d;
+    --grad-primary-dim:#a23f00;
+    --grad-good:#91f78e;
+    --grad-good-dim:#006e1c;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0;color:var(--on-surface);
+    font-family:'Plus Jakarta Sans','SF Pro Rounded',-apple-system,Segoe UI,Roboto,system-ui,sans-serif;
+    overscroll-behavior:none;}
+  body{position:fixed;inset:0;overflow:hidden;background:var(--surface);}
+  button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+  input,textarea{font:inherit;color:inherit}
+  .mono{font-family:'Space Mono',ui-monospace,Menlo,Consolas,monospace}
+  .neo-shadow{box-shadow:var(--shadow-neo)}
+  .neo-shadow-sm{box-shadow:var(--shadow-neo-sm)}
+  .neo-shadow-lg{box-shadow:var(--shadow-neo-lg)}
+  .neo-border{border:var(--border-neo)}
+  .neo-border-sm{border:var(--border-neo-sm)}
+  .material-symbols-outlined{
+    font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;
+    font-size:24px;line-height:1;letter-spacing:normal;text-transform:none;
+    display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;
+    -webkit-font-feature-settings:'liga';font-feature-settings:'liga';-webkit-font-smoothing:antialiased;
+  }
+  /* Map */
+  #map{position:absolute;inset:0;background:var(--surface-container-high)}
+  .maplibregl-ctrl-attrib{font-size:9px;background:#fff!important;border:2px solid #000;border-radius:0!important;font-family:'Space Mono',monospace}
+  /* Top bar */
+  .topbar{
+    position:absolute;top:0;left:0;right:0;z-index:5;
+    padding:env(safe-area-inset-top,0) 12px 0;
+    display:flex;gap:8px;align-items:center;justify-content:space-between;
+    pointer-events:none;
+  }
+  .topbar > *{pointer-events:auto}
+  .pill{
+    background:#fff;border:var(--border-neo-sm);
+    box-shadow:var(--shadow-neo-sm);
+    padding:6px 12px;font-weight:800;font-size:11px;
+    text-transform:uppercase;letter-spacing:.02em;
+    display:inline-flex;align-items:center;gap:6px;
+    max-width:55vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    color:#000;
+  }
+  .iconbtn{
+    background:#fff;border:var(--border-neo-sm);
+    box-shadow:var(--shadow-neo-sm);
+    width:36px;height:36px;display:grid;place-items:center;
+    font-size:16px;color:#000;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .iconbtn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .iconbtn:active{transform:translate(2px,2px);box-shadow:none}
+  .topbar-row{display:flex;gap:6px;align-items:center}
+  /* Bottom sheet — neo-brutalist white box with hard top border + offset shadow */
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;z-index:6;
+    background:#fff;border-top:var(--border-neo);
+    box-shadow:0 -8px 0 0 #000;
+    --y:calc(100% - 112px);
+    transform:translateY(var(--y));
+    transition:transform .35s cubic-bezier(.2,.7,.2,1);
+    padding-bottom:env(safe-area-inset-bottom,0);
+    height:85vh;display:flex;flex-direction:column;
+    touch-action:none;
+  }
+  .sheet.dragging{transition:none}
+  .sheet-handle{
+    height:34px;display:grid;place-items:center;cursor:grab;
+    touch-action:none;user-select:none;
+  }
+  .sheet-handle:active{cursor:grabbing}
+  .sheet-handle::before{
+    content:'';width:54px;height:5px;border-radius:0;background:#000;
+    transition:transform .2s ease;
+  }
+  .sheet-handle:hover::before, .sheet.dragging .sheet-handle::before{transform:scaleX(1.2)}
+  .sheet-head{padding:0 14px 4px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .sheet-head h2{margin:0;font-size:14px;letter-spacing:-.01em;font-weight:800;text-transform:uppercase}
+  .sheet-stats{font-size:10px;color:#000;display:flex;gap:10px;font-weight:700;font-family:'Space Mono',monospace}
+  .next-card{
+    margin:6px 12px 8px;padding:10px 12px;
+    background:var(--secondary-container);
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    display:flex;gap:10px;align-items:center;
+  }
+  .next-card .icon{font-size:22px;width:38px;height:38px;border:var(--border-neo-sm);background:#fff;display:grid;place-items:center;flex-shrink:0}
+  .next-card .meta{flex:1;min-width:0}
+  .next-card .name{font-weight:800;font-size:11px;line-height:1.15;text-transform:uppercase;letter-spacing:.01em}
+  .next-card .dist{font-size:10px;color:#000;font-weight:700;font-family:'Space Mono',monospace}
+  .progress-bar{
+    height:10px;background:var(--slate-100);border:var(--border-neo-sm);
+    margin:6px 14px;overflow:hidden;
+  }
+  .progress-bar > div{height:100%;background:var(--secondary);transition:width .4s ease}
+  .task-list{
+    list-style:none;margin:0;padding:6px 12px 10px;overflow-y:auto;flex:1;
+    -webkit-overflow-scrolling:touch;
+  }
+  .task-row{
+    display:flex;gap:10px;align-items:center;padding:9px 12px;
+    border:var(--border-neo-sm);background:#fff;margin-bottom:8px;cursor:pointer;
+    transition:transform .1s ease, box-shadow .15s ease;
+    box-shadow:var(--shadow-neo-sm);
+  }
+  .task-row:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .task-row:active{transform:translate(2px,2px);box-shadow:none}
+  .task-row.done{background:var(--secondary-container)}
+  .task-row .icon{font-size:19px;width:32px;height:32px;border:var(--border-neo-sm);background:#fff;display:grid;place-items:center;flex-shrink:0}
+  .task-row.done .icon{background:#fff}
+  .task-row .meta{flex:1;min-width:0}
+  .task-row .name{font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.01em}
+  .task-row .sub{font-size:10px;color:var(--slate-500);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+  .task-row .badge{
+    font-size:9px;padding:3px 8px;background:#000;color:#fff;font-weight:700;
+    font-family:'Space Mono',monospace;letter-spacing:.04em;
+  }
+  .task-row.done .badge{background:var(--secondary);color:#fff}
+  .sheet-actions{display:flex;gap:8px;padding:4px 12px 12px}
+  .btn{
+    flex:1;padding:10px 14px;
+    border:var(--border-neo-sm);background:#fff;color:#000;
+    font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+    transition:transform .1s ease, box-shadow .1s ease;
+    box-shadow:var(--shadow-neo-sm);
+  }
+  .btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .btn:active{transform:translate(2px,2px);box-shadow:none}
+  .btn.primary{background:var(--primary-container);color:#fff;border:var(--border-neo-sm)}
+  .btn.good{background:var(--secondary-container);color:#000;border:var(--border-neo-sm)}
+  .btn.ghost{
+    background:transparent;border-color:#000;box-shadow:none;
+  }
+  .btn.ghost:hover{background:#000;color:#fff;box-shadow:none;transform:none}
+  /* Pins — neo style: hard black border + offset shadow.
+     MapLibre owns positioning via .maplibregl-marker { position:absolute }.
+     Do NOT set position:relative here — it overrides MapLibre's absolute
+     positioning and the inline transform ends up relative to flow, which
+     drifts as you zoom. .num still gets a positioned ancestor because
+     MapLibre's class supplies position:absolute. */
+  .pin{
+    width:36px;height:39px;cursor:pointer;
+    filter:drop-shadow(3px 3px 0 #000);
+  }
+  .pin .body{
+    width:32px;height:32px;border-radius:50% 50% 50% 0;
+    transform:rotate(-45deg);background:var(--primary-container);
+    border:2.5px solid #000;margin:0 auto;
+  }
+  .pin .num{
+    position:absolute;inset:0;display:grid;place-items:center;
+    color:#000;font-weight:900;font-size:14px;padding-bottom:6px;
+  }
+  .pin.done .body{background:var(--secondary-container)}
+  .pin.done .num::before{content:'✓';font-size:18px}
+  .pin.done .num span{display:none}
+  /* Player marker — neo dot with hard ring.
+     position:relative removed for the same reason as .pin above. */
+  .me-dot{
+    width:18px;height:18px;border-radius:50%;background:#1d6fe0;
+    border:3px solid #000;
+    box-shadow:0 0 0 3px #fff;
+  }
+  .me-dot::after{
+    content:'';position:absolute;inset:-10px;border-radius:50%;
+    border:2.5px solid rgba(29,111,224,.55);animation:pulse 2s ease-out infinite;
+  }
+  @keyframes pulse{
+    0%{transform:scale(.5);opacity:.95}
+    100%{transform:scale(1.7);opacity:0}
+  }
+  /* Modal */
+  .modal-bg{
+    position:absolute;inset:0;z-index:20;
+    background:rgba(0,0,0,.55);
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .modal-bg.show{display:flex}
+  .modal{
+    width:100%;max-width:520px;background:#fff;
+    border-top:var(--border-neo);border-left:var(--border-neo);border-right:var(--border-neo);
+    padding:14px 18px env(safe-area-inset-bottom,0);max-height:92vh;overflow:auto;
+    animation:slideup .3s cubic-bezier(.2,.7,.2,1);
+  }
+  @keyframes slideup{from{transform:translateY(100%)}to{transform:translateY(0)}}
+  .modal-handle{height:24px;display:grid;place-items:center}
+  .modal-handle::before{
+    content:'';width:54px;height:5px;border-radius:0;background:#000;
+  }
+  .modal h3{margin:6px 0 6px;font-size:16px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+  .modal .prompt{color:var(--slate-500);font-size:11px;margin-bottom:10px;white-space:pre-wrap;font-weight:500;line-height:1.5}
+  .modal .row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+  .gate{
+    background:#fff;border:var(--border-neo-sm);
+    padding:10px 12px;margin-bottom:10px;font-size:11px;font-weight:700;
+    box-shadow:var(--shadow-neo-sm);
+  }
+  .gate.ok{background:var(--secondary-container);color:#000}
+  /* Onboard overlay */
+  .overlay{
+    position:absolute;inset:0;z-index:30;
+    background:rgba(0,0,0,.55);
+    display:none;align-items:center;justify-content:center;padding:18px;
+  }
+  .overlay.show{display:flex}
+  .card{
+    width:100%;max-width:440px;background:#fff;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    padding:22px;
+  }
+  .card h1{margin:0 0 6px;font-size:21px;font-weight:800;text-transform:uppercase;letter-spacing:-.02em;line-height:1.05;color:#000}
+  .card p{margin:0 0 10px;color:var(--slate-500);font-size:11px;font-weight:500}
+  label{font-size:10px;font-weight:700;letter-spacing:.08em;color:#000;text-transform:uppercase;font-family:'Space Mono',monospace}
+  .input{
+    width:100%;padding:10px 12px;
+    border:var(--border-neo-sm);background:#fff;
+    font-size:13px;font-weight:600;
+    transition:box-shadow .15s ease;
+  }
+  .input:focus{outline:none;box-shadow:var(--shadow-neo-sm)}
+  .emoji-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:6px 0 12px}
+  .emoji-grid button{
+    aspect-ratio:1;font-size:18px;
+    border:var(--border-neo-sm);background:#fff;
+    transition:transform .1s ease, box-shadow .1s ease, background .1s ease;
+  }
+  .emoji-grid button:hover{transform:translate(-1px,-1px);box-shadow:var(--shadow-neo-sm)}
+  .emoji-grid button.sel{background:var(--primary-container);color:#fff;box-shadow:var(--shadow-neo-sm);transform:translate(-1px,-1px)}
+  /* Stamp flash */
+  .stamp{
+    position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;
+    pointer-events:none;background:rgba(255,255,255,.4);
+  }
+  .stamp.show{display:flex;animation:stampfade 1.1s forwards}
+  .stamp .seal{
+    width:180px;height:180px;border-radius:50%;
+    color:#fff;display:grid;place-items:center;font-weight:900;
+    font-size:24px;letter-spacing:.08em;transform:rotate(-12deg) scale(.4);
+    background:var(--primary-container);text-align:center;line-height:1.0;
+    border:5px solid #000;box-shadow:8px 8px 0 0 #000;
+    animation:stamppop .5s cubic-bezier(.2,.9,.3,1.4) forwards;
+    text-transform:uppercase;
+  }
+  @keyframes stamppop{to{transform:rotate(-12deg) scale(1)}}
+  @keyframes stampfade{0%,80%{opacity:1}100%{opacity:0}}
+  /* Camera overlay */
+  .cam-wrap{
+    position:relative;overflow:hidden;background:#000;aspect-ratio:3/4;
+    margin-bottom:10px;border:var(--border-neo-sm);
+  }
+  .cam-wrap video, .cam-wrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .cam-wrap canvas{transform:scaleX(-1)}
+  .cam-wrap video{transform:scaleX(-1)}
+  .meter{
+    height:12px;background:rgba(0,0,0,.4);overflow:hidden;
+    position:absolute;left:10px;right:10px;bottom:10px;border:2px solid #fff;
+  }
+  .meter > div{height:100%;background:#fff;width:0;transition:width .15s}
+  .meter > div.match{background:var(--secondary-container)}
+  /* Toast */
+  .toast{
+    position:absolute;left:50%;bottom:150px;z-index:50;
+    transform:translateX(-50%) translateY(20px);opacity:0;pointer-events:none;
+    background:#000;color:#fff;padding:8px 14px;
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;
+    transition:opacity .2s,transform .2s;
+    max-width:90vw;text-align:center;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* Finish overlay */
+  .finish{
+    position:absolute;inset:0;z-index:35;display:none;align-items:center;justify-content:center;padding:18px;
+    background:rgba(0,0,0,.55);
+  }
+  .finish.show{display:flex}
+  .finish .card h1{font-size:22px}
+  .finish .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .finish .stat{
+    background:#fff;border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);padding:10px;
+  }
+  .finish .stat .v{font-size:19px;font-weight:800;font-family:'Space Mono',monospace;color:#000}
+  .finish .stat .k{font-size:9px;color:var(--slate-500);text-transform:uppercase;letter-spacing:.06em;font-weight:700;font-family:'Space Mono',monospace}
+  /* Photo preview */
+  .photo-preview{
+    width:100%;max-height:50vh;object-fit:contain;
+    border:var(--border-neo-sm);background:#000;margin-bottom:8px;
+  }
+  /* Splash — neo bento dashboard */
+  .splash{
+    position:absolute;inset:0;z-index:60;
+    display:none;flex-direction:column;
+    overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:var(--surface);
+    padding-bottom:120px;
+  }
+  .splash.show{display:flex}
+  .splash-topbar{
+    position:sticky;top:0;z-index:5;
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border-bottom:var(--border-neo-sm);
+    display:flex;justify-content:space-between;align-items:center;gap:12px;
+    padding:12px 16px;padding-top:calc(12px + env(safe-area-inset-top,0));
+  }
+  .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+  .brand-mark{
+    width:38px;height:38px;flex-shrink:0;
+    border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    background:var(--secondary-container);display:grid;place-items:center;font-size:20px;
+  }
+  .brand-name{
+    font-weight:800;font-size:13px;color:var(--primary);
+    letter-spacing:-.02em;text-transform:uppercase;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  @media (min-width:480px){
+    .splash-topbar{padding:14px 20px;padding-top:calc(14px + env(safe-area-inset-top,0))}
+    .brand-mark{width:36px;height:36px;font-size:18px}
+    .brand-name{font-size:14px}
+  }
+  .splash-topbar .icon-btn-mini{
+    color:var(--primary-container);background:none;cursor:pointer;
+    display:grid;place-items:center;font-size:24px;
+  }
+  .splash-topbar .icon-btn-mini:hover{opacity:.8}
+  .splash-main{
+    padding:16px;max-width:880px;width:100%;margin:0 auto;
+    display:flex;flex-direction:column;gap:22px;min-width:0;
+  }
+  @media (min-width:480px){
+    .splash-main{padding:20px;gap:32px}
+  }
+  /* Hero bento */
+  .bento-hero{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
+  @media (min-width:720px){ .bento-hero{grid-template-columns:2fr 1fr;gap:20px} }
+  .hero-card{
+    position:relative;overflow:hidden;min-width:0;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:var(--secondary-container);
+    padding:20px;min-height:180px;
+  }
+  @media (min-width:480px){ .hero-card{padding:28px;min-height:200px} }
+  .hero-card .hero-content{position:relative;z-index:2}
+  .hero-card .caps{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--on-secondary-container)}
+  .hero-card h1{
+    font-size:20px;font-weight:800;line-height:1.0;letter-spacing:-.02em;
+    text-transform:uppercase;margin:6px 0 14px;color:var(--on-surface);
+    overflow-wrap:break-word;word-break:break-word;
+  }
+  @media (min-width:480px){ .hero-card h1{font-size:24px;margin:8px 0 18px} }
+  .hero-card .actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .hero-bg-icon{
+    position:absolute;right:-30px;bottom:-30px;
+    opacity:.2;transform:rotate(12deg);pointer-events:none;color:#000;line-height:1;
+  }
+  .hero-bg-icon .material-symbols-outlined{font-size:160px}
+  @media (min-width:480px){ .hero-bg-icon .material-symbols-outlined{font-size:200px} }
+  .btn-neo{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 20px;font-weight:800;font-size:11px;letter-spacing:.04em;
+    text-transform:uppercase;cursor:pointer;
+    border:var(--border-neo-sm);background:#fff;color:#000;
+    box-shadow:var(--shadow-neo-sm);
+    transition:transform .1s ease, box-shadow .1s ease;
+    text-decoration:none;
+  }
+  .btn-neo:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 0 #000}
+  .btn-neo:active{transform:translate(2px,2px);box-shadow:none}
+  .btn-neo.black{background:#000;color:#fff;border:var(--border-neo-sm)}
+  .btn-neo.orange{background:var(--primary-container);color:#fff;border:var(--border-neo-sm)}
+  .btn-neo.green{background:var(--secondary-container);color:#000;border:var(--border-neo-sm)}
+  .stats-card{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:#fff;padding:18px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    min-height:160px;min-width:0;
+  }
+  @media (min-width:480px){ .stats-card{padding:24px;min-height:200px} }
+  .stats-card h3{margin:0 0 4px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:-.01em}
+  @media (min-width:480px){ .stats-card h3{font-size:16px} }
+  .stats-card .rank{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--slate-500);text-transform:uppercase;letter-spacing:.06em;margin:0}
+  .stats-meter-wrap{margin-top:14px}
+  .stats-meter{
+    width:100%;height:26px;border:var(--border-neo);background:var(--slate-100);
+    position:relative;margin-bottom:6px;
+  }
+  .stats-meter > div{
+    position:absolute;top:0;left:0;height:100%;background:var(--primary-container);
+    border-right:var(--border-neo-sm);transition:width .4s ease;
+  }
+  .stats-row{display:flex;justify-content:space-between;font-size:10px;font-weight:700;font-family:'Space Mono',monospace}
+  /* Quest section */
+  .section-head{
+    display:flex;align-items:flex-end;justify-content:space-between;
+    margin-bottom:14px;gap:10px;flex-wrap:wrap;
+  }
+  .section-head h2{
+    font-size:18px;font-weight:800;text-transform:uppercase;
+    letter-spacing:-.02em;margin:0;line-height:1;
+    overflow-wrap:break-word;word-break:break-word;
+  }
+  @media (min-width:480px){
+    .section-head{margin-bottom:18px}
+    .section-head h2{font-size:21px}
+  }
+  .section-head .more{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    letter-spacing:.08em;color:var(--primary);text-decoration:underline;
+    cursor:pointer;text-transform:uppercase;background:none;
+  }
+  .section-head .more:hover{color:var(--primary-container)}
+  .quest-list{display:grid;grid-template-columns:1fr;gap:14px;min-width:0}
+  @media (min-width:480px){ .quest-list{gap:20px} }
+  @media (min-width:720px){ .quest-list{grid-template-columns:1fr 1fr} }
+  .quest-card{
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    background:#fff;cursor:pointer;min-width:0;
+    transition:transform .12s ease, box-shadow .15s ease;
+  }
+  .quest-card:hover{transform:translate(-2px,-2px);box-shadow:var(--shadow-neo-lg)}
+  .quest-card:active{transform:translate(2px,2px);box-shadow:none}
+  .quest-card .qc-body{padding:14px;display:flex;align-items:flex-start;gap:12px}
+  @media (min-width:480px){ .quest-card .qc-body{padding:18px;gap:14px} }
+  .quest-card .qc-icon{
+    width:46px;height:46px;flex-shrink:0;
+    border:var(--border-neo);
+    display:grid;place-items:center;font-size:21px;
+  }
+  @media (min-width:480px){ .quest-card .qc-icon{width:52px;height:52px;font-size:24px} }
+  .qc-icon.bg-east  {background:var(--primary-container)}
+  .qc-icon.bg-bay   {background:var(--secondary-container)}
+  .qc-icon.bg-lake  {background:var(--tertiary-fixed-dim)}
+  .qc-icon.bg-bishan{background:var(--primary-fixed)}
+  .quest-card .qc-meta{flex:1;min-width:0}
+  .quest-card .qc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .quest-card .qc-name{
+    font-size:14px;font-weight:800;line-height:1.15;
+    text-transform:uppercase;letter-spacing:-.005em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .quest-card .qc-tag{
+    font-family:'Space Mono',monospace;font-size:9px;font-weight:700;
+    background:#000;color:#fff;padding:3px 7px;text-transform:uppercase;flex-shrink:0;
+  }
+  .quest-card .qc-tag.gray{background:var(--slate-200);color:#000}
+  .quest-card .qc-tag.green{background:var(--secondary);color:#fff}
+  .quest-card .qc-badges{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+  .quest-card .qc-badge{
+    padding:2px 7px;border:var(--border-neo-sm);
+    font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;
+    font-family:'Space Mono',monospace;
+  }
+  .qc-badge.b-green {background:var(--secondary-fixed)}
+  .qc-badge.b-pink  {background:var(--tertiary-fixed)}
+  .qc-badge.b-orange{background:var(--primary-fixed)}
+  .quest-card .qc-progress{display:flex;align-items:center;gap:8px}
+  .quest-card .qc-bar{flex:1;height:10px;border:var(--border-neo-sm);background:var(--slate-100);overflow:hidden}
+  .quest-card .qc-bar > div{height:100%;background:var(--secondary);transition:width .4s ease}
+  .quest-card.done .qc-bar > div{background:var(--secondary)}
+  .quest-card .qc-pct{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;min-width:36px;text-align:right}
+  /* Bottom nav */
+  .bottom-nav{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:flex;justify-content:space-around;align-items:center;gap:6px;
+    padding:8px 10px calc(12px + env(safe-area-inset-bottom,0));
+    background:rgba(255,255,255,.92);
+    -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+    border-top:var(--border-neo-sm);
+  }
+  @media (min-width:480px){
+    .bottom-nav{padding:10px 12px calc(14px + env(safe-area-inset-bottom,0))}
+  }
+  .nav-item{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    text-decoration:none;color:var(--slate-400);
+    padding:5px 9px;flex:0 1 auto;
+    font-size:9px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;
+    cursor:pointer;background:none;
+    transition:color .15s ease;
+  }
+  @media (min-width:480px){
+    .nav-item{padding:5px 12px;font-size:9px;letter-spacing:.05em}
+  }
+  .nav-item.active{
+    color:var(--primary);
+    background:var(--primary-fixed);
+    border:var(--border-neo-sm);
+  }
+  .nav-item .material-symbols-outlined{font-size:18px}
+  .nav-item:hover{color:var(--primary-container)}
+  /* FAB */
+  .fab{
+    position:fixed;right:18px;bottom:88px;z-index:40;
+    width:52px;height:52px;
+    background:var(--primary-container);color:#fff;
+    border:var(--border-neo);box-shadow:var(--shadow-neo);
+    display:grid;place-items:center;font-size:22px;
+    cursor:pointer;text-decoration:none;
+    transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .fab:hover{transform:translate(-1px,-1px);box-shadow:7px 7px 0 0 #000}
+  .fab:active{transform:translate(2px,2px);box-shadow:none}
+  /* Squat reps badge */
+  .reps-display{display:flex;justify-content:center;gap:8px;margin:10px 0}
+  .rep-dot{
+    width:30px;height:30px;border:var(--border-neo-sm);background:#fff;
+    display:grid;place-items:center;font-weight:800;font-size:11px;font-family:'Space Mono',monospace;
+    transition:transform .25s ease, background .25s ease, color .25s ease, box-shadow .25s ease;
+  }
+  .rep-dot.done{
+    background:var(--secondary-container);color:#000;
+    transform:translate(-2px,-2px);box-shadow:var(--shadow-neo-sm);
+  }
+  .squat-phase{
+    text-align:center;font-size:10px;color:#000;font-weight:800;
+    text-transform:uppercase;letter-spacing:.08em;font-family:'Space Mono',monospace;
+  }
+  .squat-phase .phase-up{color:var(--primary-container)}
+  .squat-phase .phase-down{color:var(--secondary)}
+  /* Google Maps deep link */
+  .gmaps-link{
+    display:inline-flex;align-items:center;gap:6px;
+    font-size:10px;font-weight:700;color:#000;text-decoration:none;
+    background:var(--primary-fixed);border:var(--border-neo-sm);
+    padding:5px 10px;margin:0 0 10px;
+    text-transform:uppercase;letter-spacing:.04em;
+    transition:transform .1s ease, box-shadow .1s ease;
+  }
+  .gmaps-link:hover{transform:translate(-1px,-1px);box-shadow:var(--shadow-neo-sm)}
+  /* Tree result */
+  .tree-result{
+    background:#fff;border:var(--border-neo-sm);box-shadow:var(--shadow-neo-sm);
+    padding:10px 12px;font-size:11px;margin:8px 0;font-weight:600;
+  }
+  .tree-result.match{background:var(--secondary-container);color:#000}
+  .tree-result.miss{background:var(--tertiary-fixed);color:#000}
+  .tree-result ul{margin:6px 0 0;padding-left:18px}
+  /* Victory celebrate flash */
+  .victory-banner{
+    position:absolute;left:50%;top:14%;transform:translateX(-50%) scale(.9);
+    color:#fff;font-weight:900;font-size:30px;letter-spacing:.1em;
+    text-shadow:0 0 24px rgba(255,210,0,.9), 0 4px 14px rgba(0,0,0,.5);
+    pointer-events:none;opacity:0;transition:opacity .15s, transform .25s;
+  }
+  .victory-banner.show{opacity:1;transform:translateX(-50%) scale(1)}
+</style>
+</head>
+<body>
+
+<!-- Splash / campaign picker (shown when no #c= in URL) -->
+<div class="splash" id="splash">
+  <header class="splash-topbar">
+    <div class="brand">
+      <div class="brand-mark">🌳</div>
+      <span class="brand-name">ParkQuest SG</span>
+    </div>
+    <a class="icon-btn-mini" href="creator.html" title="Build a quest">
+      <span class="material-symbols-outlined">add_circle</span>
+    </a>
+  </header>
+  <main class="splash-main">
+    <!-- Hero bento -->
+    <section class="bento-hero">
+      <div class="hero-card" id="heroCard">
+        <div class="hero-content">
+          <p class="caps" id="heroLabel">Welcome aboard</p>
+          <h1 id="heroName">Pick a quest<br>to begin</h1>
+          <div class="actions">
+            <button class="btn-neo black" id="heroResume">Start tracking</button>
+            <span class="mono" id="heroStat" style="font-weight:700;font-size:18px"></span>
+          </div>
+        </div>
+        <div class="hero-bg-icon"><span class="material-symbols-outlined">forest</span></div>
+      </div>
+      <div class="stats-card">
+        <h3 id="statsTitle">Explorer</h3>
+        <p class="rank" id="statsRank">Park beginner</p>
+        <div class="stats-meter-wrap">
+          <div class="stats-meter">
+            <div id="totalProgressBar" style="width:0%"></div>
+          </div>
+          <div class="stats-row">
+            <span id="totalDoneText">0 stops</span>
+            <span id="totalWalkedText">0 m</span>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Active quests (visited) — section is hidden until JS finds entries -->
+    <section class="quest-section" id="visitedSection" style="display:none">
+      <div class="section-head">
+        <h2>Active Quests</h2>
+        <button class="more" id="clearVisited">Clear archive</button>
+      </div>
+      <div class="quest-list" id="cmpVisitedGrid"></div>
+    </section>
+    <!-- Featured trails -->
+    <section class="quest-section">
+      <div class="section-head">
+        <h2 id="featuredTitle">Featured Trails</h2>
+        <a class="more" href="creator.html">Build your own</a>
+      </div>
+      <div class="quest-list" id="cmpGrid"></div>
+    </section>
+  </main>
+  <nav class="bottom-nav">
+    <a class="nav-item active" href="#">
+      <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1">explore</span>
+      <span>Explore</span>
+    </a>
+    <a class="nav-item" href="creator.html">
+      <span class="material-symbols-outlined">handyman</span>
+      <span>Build</span>
+    </a>
+    <a class="nav-item" href="about.html">
+      <span class="material-symbols-outlined">info</span>
+      <span>About</span>
+    </a>
+  </nav>
+  <a class="fab" href="creator.html" title="Build a quest">
+    <span class="material-symbols-outlined">add_a_photo</span>
+  </a>
+</div>
+
+<div id="map"></div>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <button class="iconbtn" id="homeBtn" title="Home">🏠</button>
+    <div class="pill" id="campaignName">ParkQuest</div>
+  </div>
+  <div class="topbar-row">
+    <button class="iconbtn" id="recenterBtn" title="Recenter">🎯</button>
+    <button class="iconbtn" id="shareBtn" title="Share">📤</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="sheet-handle" id="sheetHandle"></div>
+  <div class="sheet-head">
+    <h2 id="sheetTitle">Your Quest</h2>
+    <div class="sheet-stats">
+      <span id="statDone">0/0</span>
+      <span id="statWalked">0 m</span>
+    </div>
+  </div>
+  <div class="progress-bar"><div id="progressFill" style="width:0%"></div></div>
+  <div class="next-card" id="nextCard" style="display:none">
+    <div class="icon" id="nextIcon">📍</div>
+    <div class="meta">
+      <div class="name" id="nextName">Next stop</div>
+      <div class="dist" id="nextDist">—</div>
+    </div>
+    <button class="btn primary" id="nextGo" style="flex:0 0 auto;padding:8px 12px">Open</button>
+  </div>
+  <ul class="task-list" id="taskList"></ul>
+  <div class="sheet-actions">
+    <button class="btn ghost" id="resetBtn">Reset</button>
+    <button class="btn primary" id="shareBtn2">Share progress</button>
+  </div>
+</div>
+
+<!-- Onboard overlay -->
+<div class="overlay" id="onboard">
+  <div class="card">
+    <h1>Welcome to ParkQuest 🌳</h1>
+    <p id="onboardSub">Walk the trail, collect stamps. Pick a name for your stamp.</p>
+    <label for="handleInput">Your name</label>
+    <input class="input" id="handleInput" maxlength="20" placeholder="e.g. Ranger Tan" />
+    <div style="height:10px"></div>
+    <label>Pick an emoji</label>
+    <div class="emoji-grid" id="emojiGrid"></div>
+    <button class="btn primary" id="startBtn" style="width:100%">Start the quest</button>
+  </div>
+</div>
+
+<!-- Generic modal (gps/photo/witness/pose) -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modal">
+    <div class="modal-handle"></div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<!-- Stamp flash -->
+<div class="stamp" id="stamp"><div class="seal" id="stampSeal">STAMPED!</div></div>
+
+<!-- Finish overlay -->
+<div class="finish" id="finish">
+  <div class="card">
+    <h1>Quest complete! 🎉</h1>
+    <p id="finishLine">You walked the whole trail.</p>
+    <div class="stats">
+      <div class="stat"><div class="v" id="fStops">0</div><div class="k">Stops</div></div>
+      <div class="stat"><div class="v" id="fWalked">0 m</div><div class="k">Distance</div></div>
+      <div class="stat"><div class="v" id="fTime">0 m</div><div class="k">Time</div></div>
+      <div class="stat"><div class="v" id="fName">—</div><div class="k">Stamp</div></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn" id="finishClose">Close</button>
+      <button class="btn primary" id="finishShare">Share</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/pako@2.1.0/dist/pako.min.js"></script>
+<script src="player.js"></script>
+</body>
+</html>
