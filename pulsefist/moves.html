@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fable Pulsefist — move studio</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0f1e;color:#eef1ff;font:15px/1.4 system-ui,sans-serif;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#ui{position:fixed;left:12px;top:12px;bottom:12px;width:230px;overflow:auto;background:rgba(13,15,30,.82);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px}
+h1{font-size:15px;letter-spacing:.14em;margin:0 0 8px}h2{font-size:11px;letter-spacing:.16em;color:#9fb0d8;margin:12px 0 6px}
+button{font:inherit;color:inherit;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:8px;padding:8px 10px;margin:0 4px 6px 0;cursor:pointer;min-height:38px}
+button.on{background:#ff7eb6;color:#12081a;border-color:#ff7eb6}
+#tip{position:fixed;right:14px;bottom:12px;color:#9fb0d8;font-size:13px;text-align:right}a{color:#9fdcff}
+@media (max-width:640px){#ui{width:auto;right:12px;bottom:auto;max-height:42%}}
+</style></head><body>
+<canvas id="c"></canvas>
+<div id="ui"><h1>MOVE STUDIO</h1><div id="moves"></div>
+<h2>SPEED</h2><div id="spd"><button data-v="0.25">¼</button><button data-v="0.5" class="on">½</button><button data-v="1">full</button></div>
+<h2>VIEW</h2><div><button id="bMirror" class="on">MIRROR</button><button id="bSide">SIDE</button><button id="bFront">FRONT</button></div>
+<p style="color:#9fb0d8;font-size:13px">The shadow boxer shows each move on a loop. Drag to look around. MIRROR shows it the way the in-game coach faces you. <a href="index.html">Back to the game</a></p></div>
+<div id="tip"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="GLTFLoader.js"></script><script src="coach_model.js"></script><script src="coach.js"></script>
+<script>
+(function () {
+  const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(0x141834);
+  const cam = new THREE.PerspectiveCamera(40, 1, 0.1, 50); let az = 0.5, el = 0.12, dist = 4.6;
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(6, 64), new THREE.MeshBasicMaterial({ color: 0x262d55 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.05; scene.add(floor);
+  const grid = new THREE.GridHelper(8, 16, 0x5a67a8, 0x39427a); grid.position.y = -0.045; scene.add(grid);
+  const line = new THREE.Mesh(new THREE.PlaneGeometry(0.02, 3), new THREE.MeshBasicMaterial({ color: 0xff7eb6 })); line.rotation.x = -Math.PI / 2; line.position.set(0, -0.04, 1.2); scene.add(line);   // the centre line toward the opponent
+  const coach = PFCoach.create({ mirror: true }); scene.add(coach.group);
+  const LIST = [['Guard', null], ['Jab', { type: 'straight', hand: 'L' }], ['Cross', { type: 'straight', hand: 'R' }], ['Lead hook', { type: 'hook', hand: 'L' }], ['Rear hook', { type: 'hook', hand: 'R' }],
+    ['Lead uppercut', { type: 'upper', hand: 'L' }], ['Rear uppercut', { type: 'upper', hand: 'R' }], ['Body jab', { type: 'straight', hand: 'L', low: 1 }], ['Body cross', { type: 'straight', hand: 'R', low: 1 }],
+    ['Body hook', { type: 'hook', hand: 'L', low: 1 }], ['Body uppercut', { type: 'upper', hand: 'R', low: 1 }], ['Duck', { type: 'duck', hand: 'C' }], ['Weave', { type: 'duck', hand: 'C', tag: 'weave' }],
+    ['Block', { type: 'block', hand: 'L' }], ['Step in', { type: 'stepIn', hand: 'C' }], ['Step back', { type: 'stepBack', hand: 'C' }], ['Sway back', { type: 'stepBack', hand: 'C', tag: 'sway' }],
+    ['One-two', [{ type: 'straight', hand: 'L' }, { type: 'straight', hand: 'R', at: 1 }]], ['1-2-3-2', [{ type: 'straight', hand: 'L' }, { type: 'straight', hand: 'R', at: 1 }, { type: 'hook', hand: 'L', at: 2 }, { type: 'straight', hand: 'R', at: 3 }]]];
+  let sel = 1, speed = 0.5, clock = 0, last = performance.now(), frozen = null, stretch = null;
+  const box = document.getElementById('moves');
+  LIST.forEach((m, i) => { const b = document.createElement('button'); b.textContent = m[0]; b.onclick = () => { sel = i; stretch = null; clock = 0; paint(); }; box.appendChild(b); });
+  function paint() { [...box.children].forEach((b, i) => b.classList.toggle('on', i === sel)); }
+  paint();
+  document.querySelectorAll('#spd button').forEach(b => b.onclick = () => { speed = +b.dataset.v; document.querySelectorAll('#spd button').forEach(x => x.classList.toggle('on', x === b)); });
+  document.getElementById('bMirror').onclick = e => { coach.setMirror(!coach.mirror); e.target.classList.toggle('on', coach.mirror); };
+  document.getElementById('bSide').onclick = () => { az = Math.PI / 2; el = 0.05; }; document.getElementById('bFront').onclick = () => { az = 0; el = 0.08; };
+  let drag = null; cv.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, az, el]; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener('pointermove', e => { if (drag) { az = drag[2] - (e.clientX - drag[0]) * 0.008; el = Math.max(-0.2, Math.min(1.3, drag[3] + (e.clientY - drag[1]) * 0.006)); } });
+  cv.addEventListener('pointerup', () => drag = null); cv.addEventListener('wheel', e => { dist = Math.max(2.2, Math.min(9, dist + e.deltaY * 0.004)); });
+  const SPB = 0.5, PERIOD = 4;                           // one loop = 4 beats, the move lands on beat 2
+  function ctxAt(t) {
+    const m = LIST[sel][1], evs = !m ? [] : (Array.isArray(m) ? m : [m]), bn = t / SPB, loop = Math.floor(bn / PERIOD), map = [];
+    for (let k = loop - 1; k <= loop + 1; k++) for (const e of evs) map.push(Object.assign({ lead: 'L' }, e, { beatAbs: k * PERIOD + 2 + (e.at || 0) * 0.5 }));
+    return { beatNow: bn, spb: SPB, map, lead: 'L', dt: 0.016, now: t, rest: false, stretch };
+  }
+  function frame() {
+    const now = performance.now(), dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const w = cv.clientWidth, h = cv.clientHeight; if (cv.width !== Math.round(w * R.getPixelRatio()) || cv.height !== Math.round(h * R.getPixelRatio())) { R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    if (frozen === null) clock += dt * speed;
+    if (coach.ready) { const c = ctxAt(frozen === null ? clock : frozen); c.dt = dt * speed; c.camPos = cam.position; coach.update(c); }
+    cam.position.set(Math.sin(az) * Math.cos(el) * dist, 1.05 + Math.sin(el) * dist, Math.cos(az) * Math.cos(el) * dist); cam.lookAt(0, 0.98, 0);
+    R.render(scene, cam); requestAnimationFrame(frame);
+  }
+  coach.load(err => { document.getElementById('tip').textContent = err ? 'Could not load the figure: ' + err.message : ''; });
+  requestAnimationFrame(frame);
+  window.__lab = { coach, LIST, set(i, t, a, e, d, st) { sel = i; frozen = t; if (a !== undefined) az = a; if (e !== undefined) el = e; if (d) dist = d; stretch = st || null; paint(); }, ctxAt, settle(t, n) { for (let i = 0; i < (n || 30); i++) { const c = ctxAt(t); c.dt = 0.1; coach.update(c); } } };
+})();
+</script></body></html>
