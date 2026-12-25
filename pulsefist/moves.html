@@ -18,7 +18,7 @@ button.on{background:#ff7eb6;color:#12081a;border-color:#ff7eb6}
 <p style="color:#9fb0d8;font-size:13px">The shadow boxer shows each move on a loop. Drag to look around. MIRROR shows it the way the in-game coach faces you. <a href="index.html">Back to the game</a></p></div>
 <div id="tip"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="GLTFLoader.js"></script><script src="coach_model.js"></script><script src="coach.js"></script>
+<script src="GLTFLoader.js"></script><script>{ let id = location.hash.slice(1) || 'hana'; if (!location.hash) try { id = (JSON.parse(localStorage.getItem('pulsefist.save.v1')).prefs.boxer) || id; } catch (e) { /* default */ } document.write('<script src="boxer_' + (/^[a-z]+$/.test(id) ? id : 'hana') + '.js"><\/script>'); }</script><script src="coach.js"></script>
 <script>
 (function () {
   const cv = document.getElementById('c'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(2, devicePixelRatio || 1));
@@ -30,8 +30,8 @@ button.on{background:#ff7eb6;color:#12081a;border-color:#ff7eb6}
   const coach = PFCoach.create({ mirror: true }); scene.add(coach.group);
   const LIST = [['Guard', null], ['Jab', { type: 'straight', hand: 'L' }], ['Cross', { type: 'straight', hand: 'R' }], ['Lead hook', { type: 'hook', hand: 'L' }], ['Rear hook', { type: 'hook', hand: 'R' }],
     ['Lead uppercut', { type: 'upper', hand: 'L' }], ['Rear uppercut', { type: 'upper', hand: 'R' }], ['Body jab', { type: 'straight', hand: 'L', low: 1 }], ['Body cross', { type: 'straight', hand: 'R', low: 1 }],
-    ['Body hook', { type: 'hook', hand: 'L', low: 1 }], ['Body uppercut', { type: 'upper', hand: 'R', low: 1 }], ['Duck', { type: 'duck', hand: 'C' }], ['Weave', { type: 'duck', hand: 'C', tag: 'weave' }],
-    ['Block', { type: 'block', hand: 'L' }], ['Step in', { type: 'stepIn', hand: 'C' }], ['Step back', { type: 'stepBack', hand: 'C' }], ['Sway back', { type: 'stepBack', hand: 'C', tag: 'sway' }],
+    ['Body hook', { type: 'hook', hand: 'L', low: 1 }], ['Body uppercut', { type: 'upper', hand: 'R', low: 1 }], ['Duck', { type: 'duck', hand: 'C' }], ['Duck left', { type: 'duck', hand: 'L' }], ['Duck right', { type: 'duck', hand: 'R' }], ['Weave', { type: 'duck', hand: 'C', tag: 'weave' }],
+    ['Block left', { type: 'block', hand: 'L' }], ['Block right', { type: 'block', hand: 'R' }], ['Step in', { type: 'stepIn', hand: 'C' }], ['Step back', { type: 'stepBack', hand: 'C' }], ['Sway back', { type: 'stepBack', hand: 'C', tag: 'sway' }],
     ['One-two', [{ type: 'straight', hand: 'L' }, { type: 'straight', hand: 'R', at: 1 }]], ['1-2-3-2', [{ type: 'straight', hand: 'L' }, { type: 'straight', hand: 'R', at: 1 }, { type: 'hook', hand: 'L', at: 2 }, { type: 'straight', hand: 'R', at: 3 }]]];
   let sel = 1, speed = 0.5, clock = 0, last = performance.now(), frozen = null, stretch = null;
   const box = document.getElementById('moves');

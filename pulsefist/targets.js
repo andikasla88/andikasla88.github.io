@@ -45,7 +45,7 @@
         straight: new THREE.SphereGeometry(R, 48, 32),
         hook: new THREE.SphereGeometry(R, 48, 32).scale(1.22, 0.9, 0.56),
         upper: new THREE.LatheGeometry(spike, 56),
-        duck: new THREE.CylinderGeometry(0.3, 0.3, 3.7, 28, 1).rotateZ(Math.PI / 2),
+        duck: new THREE.CylinderGeometry(0.22, 0.22, 3.7, 28, 1).rotateZ(Math.PI / 2),
         block: shieldG,
         stepIn: new THREE.TorusGeometry(R * 1.45, 0.085, 16, 64),
         stepBack: new THREE.TorusGeometry(R * 1.45, 0.085, 16, 64)
@@ -53,7 +53,7 @@
       ringA: new THREE.TorusGeometry(R * 1.46, 0.03, 12, 80),
       swoosh: swoosh(R * 1.66, 0.12, 0.2 + Math.PI * 0.9, 0.014, 0.052, 0.135, 0), swooshK: swoosh(R * 1.66, 0.12, 0.2 + Math.PI * 0.9, 0.014, 0.052, 0.135, 0.02),
       chev: new THREE.TorusGeometry(R * 1.0, 0.03, 8, 48), flare: new THREE.ConeGeometry(R * 0.4, R * 1.2, 20, 1, true),
-      cap: new THREE.SphereGeometry(0.3, 24, 16), field: new THREE.PlaneGeometry(3.7, 1).translate(0, -0.5, 0),
+      cap: new THREE.SphereGeometry(0.22, 24, 16), field: new THREE.PlaneGeometry(3.7, 1).translate(0, -0.5, 0),
       pip: new THREE.ConeGeometry(0.07, 0.2, 10),
       retArc: new THREE.TorusGeometry(1, 0.032, 6, 20, Math.PI * 0.28), plate: new THREE.CircleGeometry(1, 48), bezel: new THREE.TorusGeometry(1.0, 0.07, 10, 56),
       trail: new THREE.CylinderGeometry(0.015, R * 0.72, 1, 20, 8, true).translate(0, 0.5, 0).rotateX(Math.PI / 2)
@@ -79,9 +79,12 @@
     if (move) {
       const words = tag === 'weave' ? ['WEAVE'] : tag === 'sway' ? ['SWAY', 'BACK'] : { duck: ['DUCK'], block: ['BLOCK'], stepIn: ['STEP', 'IN'], stepBack: ['STEP', 'BACK'] }[type];
       c.fillStyle = '#f4f8ff'; c.font = '700 ' + Math.round(S * (words.length > 1 ? 0.2 : 0.27)) + 'px "Chakra Petch", "Arial Narrow", Arial, sans-serif';
-      words.forEach((w, i) => c.fillText(w, h, S * (words.length > 1 ? 0.33 + i * 0.19 : 0.4)));
+      words.forEach((w, i) => c.fillText(w, h, S * (words.length > 1 ? 0.33 + i * 0.19 : 0.4), S * 0.8));
       const y = S * 0.74;
       if (type === 'block') { if (hand !== 'C') drawLetter(c, hand, h, y, S * 0.2, HAND_HEX[hand]); }
+      else if (type === 'duck' && hand !== 'C') {        // DUCK, and a fat arrow to the open side
+        const d = hand === 'L' ? -1 : 1, u = S / 256; c.fillStyle = HAND_HEX[hand]; c.beginPath(); c.moveTo(h + d * 62 * u, y); c.lineTo(h + d * 18 * u, y - 36 * u); c.lineTo(h + d * 18 * u, y - 14 * u); c.lineTo(h - d * 56 * u, y - 14 * u); c.lineTo(h - d * 56 * u, y + 14 * u); c.lineTo(h + d * 18 * u, y + 14 * u); c.lineTo(h + d * 18 * u, y + 36 * u); c.closePath(); c.fill();
+      }
       else { const d = type === 'stepBack' ? -1 : 1; c.strokeStyle = '#f4f8ff'; c.lineWidth = S * 0.05; c.beginPath(); c.moveTo(h - S * 0.11, y - S * 0.05 * d); c.lineTo(h, y + S * 0.055 * d); c.lineTo(h + S * 0.11, y - S * 0.05 * d); c.stroke(); }      // ▼ toward you, ▲ away
     } else {
       const gx = h, gy = S * 0.31, u = S / 256; c.strokeStyle = col; c.fillStyle = col; c.lineWidth = 12 * u;
@@ -203,12 +206,16 @@
         ex.straight.visible = type === 'straight'; ex.hook.visible = type === 'hook'; ex.upper.visible = type === 'upper'; ex.duck.visible = type === 'duck'; ex.step.visible = step;
         ex.hook.scale.x = hand === 'R' ? 1 : -1;            // the swoosh shows the way that fist swings
         plateMat.map = badgeTexture(type, hand, tag); bezMat.color.setHex(move ? 0x35e0ff : HAND_COL[hand] || 0xffffff);
-        const pz = { straight: R * 0.985, hook: R * 0.56, upper: R * 0.93, duck: 0.31, block: 0.11, stepIn: 0.0, stepBack: 0.0 }[type];
-        const ps = { straight: R * 0.52, hook: R * 0.52, upper: R * 0.4, duck: 0.62, block: 0.34, stepIn: R * 1.16, stepBack: R * 1.16 }[type];
+        const pz = { straight: R * 0.985, hook: R * 0.56, upper: R * 0.93, duck: 0.23, block: 0.11, stepIn: 0.0, stepBack: 0.0 }[type];
+        const ps = { straight: R * 0.52, hook: R * 0.52, upper: R * 0.4, duck: 0.42, block: 0.34, stepIn: R * 1.16, stepBack: R * 1.16 }[type];
         plateG.position.set(0, type === 'upper' ? -R * 0.2 : 0, pz + 0.012); plateG.scale.setScalar(ps);
         retMat.color.setHex(HAND_COL[hand] || COLORS.move); handMat.color.setHex(HAND_COL[hand] || 0xffffff);
         reticle.visible = type !== 'duck'; halo.scale.setScalar(R * (type === 'duck' ? 3.2 : step ? 6.4 : 5.2));
-        inner.rotation.set(0, 0, 0); inner.position.set(0, 0, 0); trail.visible = false;
+        inner.rotation.set(0, 0, 0); inner.position.set(0, 0, 0); trail.visible = false; plateG.rotation.z = 0;
+        const way = type === 'duck' ? hand === 'L' ? -1 : hand === 'R' ? 1 : 0 : 0;      // a duck to one side: the bar slopes up to the open side, and the badge with its arrow sits there, clear of the boxer's face
+        field.visible = !way; if (way) { inner.rotation.z = way * 0.20; plateG.rotation.z = -way * 0.20; plateG.position.x = way * 1.1; plateG.scale.setScalar(0.44); }
+        inner.scale.setScalar(type === 'block' ? 0.7 : 1);
+        if (move && hand !== 'C') bezMat.color.setHex(HAND_COL[hand] || 0x35e0ff);
       },
       // direction the target came from (world space) and trail length; len 0 hides the trail
       aim(dx, dy, dz, len) { if (!(len > 0.05)) { trail.visible = false; return; } trail.visible = true; trail.quaternion.setFromUnitVectors(Z, dir.set(dx, dy, dz).normalize()); trail.scale.set(1, 1, len); },
@@ -233,7 +240,7 @@
           for (let i = 0; i < pips.length; i++) { const an = i / pips.length * Math.PI * 2; pips[i].position.set(Math.cos(an) * rr, Math.sin(an) * rr, 0); pips[i].rotation.z = an + (inw ? Math.PI / 2 : -Math.PI / 2); }
           shell.scale.setScalar(inw ? 1.2 - 0.25 * a : 0.9 + 0.3 * a);
         }
-        const rs = R * (2.5 - 1.25 * a) * (isMove(type) ? 1.85 : 1);
+        const rs = R * (2.5 - 1.25 * a) * (type === 'block' ? 1.3 : isMove(type) ? 1.85 : 1);
         reticle.scale.setScalar(rs); reticle.rotation.z = t * 0.5 + a * a * 4.0;
       }
     };

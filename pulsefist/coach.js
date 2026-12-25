@@ -271,6 +271,9 @@ function Book(S) {
   }
   // DUCK — straight down by bending the knees, back fairly upright, eyes up, hands stay in guard
   def('duck', { pre: 0.30, snap: 0.02, fol: 0.12, post: 0.36, hit: mk({ p: [0, -0.28, 0.0], pr: [-0.6, 0.15, 0], c: [-0.55, 0.30, 0], h: [-0.05, -0.10] }, G) });
+  // DUCK TO ONE SIDE — the same knee bend with the weight going onto that leg, head well off the middle, both gloves still on the cheeks
+  def('duckF', { pre: 0.32, snap: 0.02, fol: 0.12, post: 0.38, hit: mk({ p: [0.20, -0.27, 0.03], pr: [-0.50, 0.14, -0.06], c: [-0.40, 0.30, -0.52], h: [0.02, -0.08], L: { face: FL }, R: { face: FR } }, G) });
+  def('duckB', { pre: 0.32, snap: 0.02, fol: 0.12, post: 0.38, hit: mk({ p: [-0.18, -0.27, -0.02], pr: [-0.72, 0.14, -0.03], c: [-0.62, 0.30, 0.36], h: [-0.06, -0.08], L: { face: FL }, R: { face: FR } }, G) });
   // WEAVE — bend the knees and travel under in a U, from one side to the other
   def('weave', { pre: 0.30, snap: 0.17, fol: 0.19, post: 0.30,
     load: mk({ p: [0.11, -0.20, 0], pr: [-0.6, 0.14, 0.05], c: [-0.5, 0.3, -0.16], h: [-0.05, -0.05] }, G), hit: mk({ p: [0, -0.40, 0.01], pr: [-0.6, 0.2, 0], c: [-0.55, 0.42, 0], h: [-0.05, -0.12] }, G),
@@ -278,6 +281,11 @@ function Book(S) {
   // BLOCK — both gloves up to the forehead, forearms tight in front of the face, elbows in, small crouch
   def('block', { pre: 0.24, snap: 0.02, fol: 0.16, post: 0.30,
     hit: mk({ p: [0, -0.12, -0.03], pr: [-0.45, 0.10, 0], c: [-0.32, 0.26, 0], h: [0, 0.22], L: { w: [0.075, 1.50, 0.21], abs: 1, head: 1, pole: [0.2, -1, 0.25], palm: [0, 0, -1], sh: 0.2 }, R: { w: [-0.075, 1.50, 0.19], abs: 1, head: 1, pole: [-0.2, -1, 0.25], palm: [0, 0, -1], sh: 0.2 } }, G) });
+  // BLOCK ONE SIDE — that glove goes up beside the temple, forearm upright, elbow in front of the ribs, shoulder turned into it; the other glove stays on the cheek
+  def('blockF', { pre: 0.26, snap: 0.02, fol: 0.18, post: 0.30,
+    hit: mk({ p: [-0.02, -0.11, -0.03], pr: [-0.50, 0.10, 0], c: [-0.56, 0.24, 0.05], h: [0.05, 0.20], L: { w: [0.125, 1.555, 0.20], abs: 1, head: 1, pole: [0.02, -0.75, 1], palm: [-0.8, 0, -0.6], sh: 0.5 }, R: { face: FR } }, G) });
+  def('blockB', { pre: 0.26, snap: 0.02, fol: 0.18, post: 0.30,
+    hit: mk({ p: [0.02, -0.11, -0.01], pr: [-0.30, 0.10, 0], c: [-0.06, 0.24, -0.05], h: [-0.05, 0.20], R: { w: [-0.125, 1.555, 0.20], abs: 1, head: 1, pole: [-0.02, -0.75, 1], palm: [0.8, 0, -0.6], sh: 0.5 }, L: { face: FL } }, G) });
   // STEP IN — lead foot first, rear foot follows, stance keeps its length
   def('stepIn', { pre: 0.30, snap: 0.15, fol: 0.22, post: 0.42,
     load: mk({ p: [0, -0.07, 0.10], lf: [0.15, 0.47, -0.25, 0] }, G), hit: mk({ p: [0, -0.07, 0.24], lf: [0.15, 0.47, -0.25, 0], rf: [-0.17, 0.05, -0.80, 0.38] }, G) });
@@ -320,8 +328,8 @@ function moveName(e, lead) {
     case 'straight': case 'jab': return (rear ? 'cross' : 'jab') + low;
     case 'hook': return (rear ? 'rhook' : 'lhook') + low;
     case 'upper': return (rear ? 'rupper' : 'lupper') + low;
-    case 'duck': return e.tag === 'weave' ? 'weave' : 'duck';
-    case 'block': return 'block'; case 'stepIn': return 'stepIn'; case 'stepBack': return e.tag === 'sway' ? 'sway' : 'stepBack';
+    case 'duck': return e.tag === 'weave' ? 'weave' : e.hand === 'C' ? 'duck' : rear ? 'duckB' : 'duckF';
+    case 'block': return e.hand === 'C' ? 'block' : rear ? 'blockB' : 'blockF'; case 'stepIn': return 'stepIn'; case 'stepBack': return e.tag === 'sway' ? 'sway' : 'stepBack';
   }
   return null;
 }
@@ -368,89 +376,118 @@ function punchDelta(m, name, t, gapPrev, gapNext, G, out) {
    Body: near-black with a two-tone rim (a cool key on one side, the world's accent on the other), a soft top light, and fine
    energy lines that drift up the suit. Joints: glowing seams that pulse on the beat. Gloves: the target colours, flaring as a
    punch lands, with light trails behind fast hands. Floor: a lit pad with a ripple on every beat. No bloom needed. */
-const SIL_VS = ['#include <common>', '#include <skinning_pars_vertex>', 'attribute vec3 aRest; attribute float aReg; varying vec3 vR; varying float vReg; varying vec3 vN; varying vec3 vV; varying float vH; varying vec3 vW;', 'uniform float uY0; uniform float uY1; uniform vec3 uSway;', 'void main(){ vR = aRest; vReg = aReg;',
-  '#include <beginnormal_vertex>', '#include <skinbase_vertex>', '#include <skinnormal_vertex>', '#include <defaultnormal_vertex>', '#include <begin_vertex>', '#include <skinning_vertex>', '#include <project_vertex>',
-  'if (aReg > 4.5 && aReg < 5.5) { float w = clamp((1.74 - aRest.y) / 0.22, 0.0, 1.0); mvPosition.xyz += (viewMatrix * vec4(uSway, 0.0)).xyz * w * w; gl_Position = projectionMatrix * mvPosition; }',
-  'vN = normalize(transformedNormal); vV = normalize(-mvPosition.xyz); vH = clamp((position.y - uY0) / (uY1 - uY0), 0.0, 1.0); vW = (modelMatrix * vec4(transformed, 1.0)).xyz; }'].join('\n');
-// The boxer is painted from where each point sits on the resting figure (vR, metres): skin, a crop top, leggings, trainers, hair — and a face:
-// eyes that blink and glance, brows, lips that part on the exhale of a punch. Soft two-tone light plus a thin rim in the world's colours.
-const BODY_FS = ['uniform vec3 uBody; uniform vec3 uKey; uniform vec3 uAcc; uniform float uTime; uniform float uBeat; uniform float uSeam; uniform float uBlink; uniform vec2 uGaze; uniform float uEff; uniform float uLit;',
-  'varying vec3 vN; varying vec3 vV; varying float vH; varying vec3 vW; varying vec3 vR; varying float vReg;',
+/* ------------------------------------------------------------------ materials: anime look
+   The body is one skinned model in parts (skin, leggings, top, trainers, socks, tie, face, facea = lashes / brows / eye highlights, hair). Every
+   part is drawn in two flat tones with a crisp edge between light and shadow, a thin rim light in the world's colours, and an ink outline (the same
+   mesh again, pushed out a little and drawn inside-out). `position` is the bind pose in metres, so stripes and seams are placed from where a point
+   sits on the resting figure; aux = open sky (baked shadow), a mask (1 = iris, which follows the gaze; along the ponytail: how freely it swings),
+   and distance to the nearest hem. FACE holds the landmarks measured when the body was built. */
+function boxerLook(D) {
+const FACE = Object.assign({ yn: 1.2535, waist: 1.118, ank: 0.118, skin: [0.967, 0.855, 0.781] }, D.face), ST = Object.assign({ leg: [0.150, 0.165, 0.270], top: null, trim: [0.96, 0.96, 0.96], hair: [[0.165, 0.110, 0.125], [0.430, 0.285, 0.275]], shine: [0.62, 0.46, 0.44] }, FACE.style);
+const v3 = (a, k) => 'vec3(' + a.map(x => f4(Math.min(1, x * (k || 1)))).join(',') + ')';
+const f4 = x => { const s = String(Math.round(x * 1e5) / 1e5); return /[.e]/.test(s) ? s : s + '.0'; };
+const BOX_VS = ['#include <common>', '#include <skinning_pars_vertex>', 'attribute vec4 _aux;', '#ifdef FACEMOVE', 'attribute vec4 _blink; attribute vec4 _open;', '#endif', 'varying vec2 vUv2;',
+  'uniform float uBlink; uniform float uEff; uniform vec2 uGaze; uniform vec3 uSway; varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec4 vX;',
+  'void main(){ vP = position; vX = _aux; vUv2 = uv;', '#include <beginnormal_vertex>', '#include <skinbase_vertex>', '#include <skinnormal_vertex>', '#include <defaultnormal_vertex>',
+  '#include <begin_vertex>', '#ifdef FACEMOVE', 'transformed += (_blink.xyz * uBlink + _open.xyz * uEff) * 0.05; transformed.xy += step(0.9, _aux.y) * uGaze * vec2(0.0045, 0.003);', '#endif', '#include <skinning_vertex>', '#include <project_vertex>',
+  '#ifdef HAIR', 'float sw = _aux.y; mvPosition.xyz += (viewMatrix * vec4(uSway, 0.0)).xyz * sw * sw * 1.8;', '#endif',
+  'vN = normalize(transformedNormal); vV = normalize(-mvPosition.xyz);',
+  '#ifdef INK', 'float iw = clamp(-mvPosition.z * 0.00072, 0.0010, 0.0046);', '#ifdef FACEMOVE', 'iw *= step(_aux.y, 0.2) * 0.8;', '#endif', '#ifdef HAIR', 'iw *= 0.6;', '#endif', '#ifdef SKIN', 'iw *= 1.0 - step(abs(position.x), 0.06) * step(0.02, position.z) * step(1.15, position.y);', '#endif', 'mvPosition.xyz -= vN * iw;', '#endif',
+  'gl_Position = projectionMatrix * mvPosition; }'].join('\n');
+const LIT = ['uniform vec3 uKey; uniform vec3 uAcc; uniform float uTime; uniform float uBeat; uniform float uBlink; uniform vec2 uGaze; uniform float uEff; uniform float uLit;',
+  'varying vec3 vP; varying vec3 vN; varying vec3 vV; varying vec4 vX;',
+  'const vec3 L1 = vec3(0.4210, 0.6215, 0.6616); const vec3 L2 = vec3(-0.7071, 0.1414, 0.6928);',
   'float ss(float a, float b, float x){ return smoothstep(a, b, x); }',
-  // one hairline for the hair shell and the scalp under it: a rounded widow-free arc in front, receding at the temples, sweeping behind the ear to the nape
-  'float hairTop(float ax){ return 1.710 - 6.5 * ax * ax - 0.012 * ss(0.060, 0.085, ax); }',
-  'float hairZ(float y){ return mix(-0.048, -0.004, ss(1.560, 1.615, y)) + 0.034 * ss(1.640, 1.700, y); }',
-  'float inHair(float ax, float y, float z){ float a = z - hairZ(y); float b = hairTop(ax) - y; return y < 1.548 ? 1.0 : min(a, max(b, -z - 0.01)); }',      // > 0 = skin side, < 0 = hair
-  'void main(){',
-  'vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 V = normalize(vV); float nv = abs(dot(n, V));',
-  'float sx = vR.x, ax = abs(vR.x), y = vR.y, z = vR.z; float w = min(max(fwidth(vR.y), max(fwidth(vR.x), fwidth(vR.z))) * 1.1 + 0.0002, 0.004);',
-  'vec3 skin = vec3(0.93, 0.70, 0.57), skinSh = vec3(0.80, 0.52, 0.44);',
-  'vec3 top = uAcc * 0.86 + vec3(0.02), leg = vec3(0.085, 0.095, 0.16), hair = vec3(0.20, 0.11, 0.07);',
-  'vec3 alb = skin; float gloss = 0.10; float isSkin = 1.0; float rimK = 1.0; float hairM = 0.0;',
-  'if (vReg > 5.5) discard;',                                                                    // the modelled brow slabs go; brows are painted
-  'else if (vReg > 4.5) { hairM = 1.0; if (y > 1.716 && y < 1.738) { alb = top; isSkin = 0.0; gloss = 0.3; hairM = 0.0; } }',        // ponytail, with a tie in the accent colour
-  'else if (vReg > 3.5) { if (inHair(ax, y, z) > -0.003) discard; hairM = 1.0; }',
-  'else if (vReg > 2.5) { alb = y < 0.036 ? vec3(0.95) : mix(vec3(0.96), top, step(0.105, y) * 0.9); if (y > 0.05 && y < 0.062) alb = top; isSkin = 0.0; gloss = 0.25; }',      // trainers: white, an accent stripe and collar
-  'else {',
-  '  float waist = 1.238;',
-  '  float legM = 1.0 - ss(waist - w, waist + w, y);',
-  '  float yF = 1.418 + 0.060 * ss(0.025, 0.085, ax), yB = 1.455 + 0.035 * ss(0.020, 0.090, ax); float yT = mix(yB, yF, ss(-0.03, 0.01, z));',      // scoop neck in front, higher across the back
-  '  float sd = length(vec3(ax - 0.152, y - 1.447, z + 0.008)); float armM = ss(0.066 - w, 0.066 + w, sd) * (1.0 - ss(0.150 - w, 0.150 + w, ax));      // the arm hole is a sphere about the shoulder joint',
-  '  float topM = ss(1.338 - w, 1.338 + w, y) * (1.0 - ss(yT - w, yT + w, y)) * armM;',
-  '  vec3 legC = leg; legC = mix(legC, top * 0.92, ss(waist - 0.028 - w, waist - 0.028 + w, y)); float stripe = ss(0.012, 0.008, abs(z + 0.004)) * step(0.075, ax) * step(0.20, y) * step(y, 1.10); legC = mix(legC, top, stripe * 0.8);',
-  '  legC = mix(legC, mix(vec3(0.95), top, 0.15), ss(0.150 + w, 0.150 - w, y));',                // a white sock cuff at the ankle
-  '  vec3 topC = mix(top, mix(top, vec3(1.0), 0.6), ss(1.353 + w, 1.353 - w, y));',
-  '  if (legM > 0.5 || topM > 0.5) { isSkin = 0.0; }',
-  '  alb = mix(alb, topC, topM); alb = mix(alb, legC, legM); gloss = mix(0.10, 0.15, max(legM, topM)); rimK = mix(1.0, 0.25, legM);',
-  '  if (y > 1.535) {',                                                                           // ---- the head
-  '    float hd = inHair(ax, y, z) - 0.011 - 0.008 * ss(0.03, 0.0, z); hairM = 1.0 - ss(-0.0015, 0.0015, hd);',      // the scalp is painted a little past the shell's cut, so the visible hairline is this smooth curve
-  '    float earD = length(vec2((z - 0.004) / 0.0105, (y - 1.607) / 0.0195)); if (ax > 0.055 && earD < 1.0) { hairM = 0.0; alb = mix(skin, skinSh, 0.25 + 0.55 * ss(0.75, 0.35, length(vec2((z - 0.007) / 0.0105, (y - 1.606) / 0.0195)) + 0.25)); }',      // an ear
-  '    else alb = mix(alb, skinSh, 0.35 * ss(0.006, 0.0, hd) * (1.0 - hairM));',                    // soft shadow under the hairline
-  '  }',
-  '  if (isSkin > 0.5 && hairM < 0.5 && y > 1.52 && z > 0.01) {',                                 // ---- the face
-  '    vec2 e = vec2(ax - 0.0420, y - 1.6200); float k = 1.0 - (e.x * e.x) / (0.0190 * 0.0190); float kp = max(k, 0.0); float open = 1.0 - uBlink; float ry = 0.0102 * open + 0.0004;',
-  '    float bow = -0.0034 * kp * uBlink; float ey = e.y - bow;',
-  '    float lidTop = ry * pow(kp, 0.55), lidBot = -ry * 0.82 * pow(kp, 0.7);',
-  '    float lidArea = ss(0.0, 0.08, k) * step(ey, 0.0102 * pow(kp, 0.55)) * step(-0.0084 * pow(kp, 0.7), ey); alb = mix(alb, mix(skin, skinSh, 0.30), lidArea * uBlink);',     // the closed lid
-  '    if (k > 0.0 && ey < lidTop && ey > lidBot) {',
-  '      vec2 d = vec2(sx - sign(sx) * 0.0420 - uGaze.x * 0.0045, e.y - 0.0008 - uGaze.y * 0.0030); float r = length(d);',
-  '      alb = vec3(0.97, 0.97, 0.99) * (0.80 + 0.20 * ss(lidTop, lidTop - 0.006, ey));',
-  '      alb = mix(alb, vec3(0.36, 0.20, 0.09), ss(0.0086, 0.0080, r)); alb = mix(alb, vec3(0.16, 0.08, 0.04), ss(0.0086, 0.0080, r) * ss(0.0062, 0.0080, r) * 0.8);',
-  '      alb = mix(alb, vec3(0.03, 0.02, 0.02), ss(0.0042, 0.0036, r)); alb = mix(alb, vec3(1.0), ss(0.0021, 0.0015, length(d - vec2(-0.0030, 0.0032)))); isSkin = 0.0; gloss = 0.0;',
-  '    }',
-  '    float lw = (0.0009 + 0.0016 * sqrt(kp)) * (0.8 + 0.5 * ss(0.0, 0.019, e.x)); float lash = ss(lw + w, lw - w * 0.5, abs(ey - lidTop)) * ss(0.03, 0.22, k + (e.x > 0.0 ? 0.10 : 0.0)); alb = mix(alb, vec3(0.10, 0.05, 0.04), clamp(lash, 0.0, 1.0));',
-  '    float lower = ss(0.0010, 0.0004, abs(ey - lidBot)) * ss(0.0, 0.3, k) * 0.35 * open; alb = mix(alb, skinSh, lower);',
-  // brows: a tapered arc
-  '    float bx = clamp((ax - 0.020) / 0.047, 0.0, 1.0); float by = 1.6440 + 0.0030 * sin(bx * 2.4) - 0.0030 * bx * bx; float bh = mix(0.0034, 0.0009, ss(0.35, 1.0, bx)) * ss(0.0, 0.10, bx);',
-  '    float brow = ss(bh + w, bh - w * 0.3, abs(y - by)) * step(0.020, ax) * step(ax, 0.067); alb = mix(alb, mix(hair * 1.15, skin, 0.10), brow);',
-  // lips
-  '    vec2 m = vec2(ax, y - 1.5685); float c = cos(clamp(ax / 0.0258, 0.0, 1.0) * 1.5708); float gap = 0.0052 * uEff * c;',
-  '    float up = 0.0040 * c * (0.72 + 0.28 * ss(0.0015, 0.0065, ax)) + 0.0006, lo = -(0.0058 * c + gap);',
-  '    if (ax < 0.0258 && m.y < up && m.y > lo) { alb = mix(vec3(0.80, 0.36, 0.38), vec3(0.90, 0.48, 0.48), ss(lo, lo * 0.3, m.y) * step(m.y, -gap)); if (m.y < 0.0 && m.y > -gap) alb = vec3(0.22, 0.06, 0.07); else if (abs(m.y) < 0.0007 || abs(m.y + gap) < 0.0005) alb *= 0.62; gloss = 0.3; }',
-  '    float blush = ss(0.021, 0.004, length(vec2(ax - 0.060, y - 1.598))); alb = mix(alb, vec3(0.95, 0.52, 0.50), blush * 0.22 * isSkin);',
-  '    alb = mix(alb, skinSh, 0.16 * ss(0.050, 0.075, ax) * ss(1.585, 1.555, y) * isSkin);',     // a little contour to slim the jaw
-  '  }',
-  '}',
-  'if (hairM > 0.0) { vec3 q = vR - vec3(0.0, 1.725, -0.085); float an = atan(q.x, q.y + 0.4 * q.z); float st = 1.0 + 0.030 * sin(an * 31.0 + sin(y * 55.0) * 0.9) + 0.026 * sin(an * 53.0 + 1.7 + sin(y * 37.0) * 1.3); alb = mix(alb, hair * mix(1.0, st, 0.6), hairM); isSkin *= 1.0 - step(0.5, hairM); gloss = mix(gloss, 0.5 + 4.0 * (st - 1.0), hairM); rimK *= 1.0 - hairM; }',
-  'vec3 L = normalize(vec3(0.42, 0.62, 0.66)); float d = dot(n, L) * 0.5 + 0.5; float lit = ss(0.15, 0.85, d);',
-  'vec3 shade = isSkin > 0.5 ? mix(skinSh, skin, lit) * (alb / skin) : alb * mix(0.52, 1.0, lit);',
-  'vec3 c = shade * (0.90 + 0.14 * max(n.y, 0.0)) * uLit;',
-  'float sp = pow(max(dot(reflect(-V, n), L), 0.0), hairM > 0.5 ? 10.0 : 24.0); c += vec3(1.0, 0.96, 0.9) * sp * gloss * 0.55;',
-  'c *= mix(0.62, 1.0, ss(0.0, 0.30, nv));',                                                      // a soft dark edge, so she reads against bright worlds
-  'float fr = pow(1.0 - nv, 3.0); vec3 rim = mix(uKey, uAcc, smoothstep(-0.55, 0.55, n.x)); c += rim * fr * (0.26 + 0.2 * uBeat) * rimK;',      // the world's light on her edges
-  'c = mix(c, uBody + rim * fr * 1.2, uSeam);',
-  'gl_FragColor = vec4(c, 1.0); }'].join('\n');
-const VISOR_VS = ['#include <common>', '#include <skinning_pars_vertex>', 'varying vec3 vN; varying vec3 vV;', 'void main(){', '#include <beginnormal_vertex>', '#include <skinbase_vertex>', '#include <skinnormal_vertex>', '#include <defaultnormal_vertex>', '#include <begin_vertex>', '#include <skinning_vertex>', '#include <project_vertex>', 'vN = normalize(transformedNormal); vV = normalize(-mvPosition.xyz); }'].join('\n');
-const VISOR_FS = 'uniform vec3 uKey; uniform float uBeat; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 1.5); vec3 c = mix(uKey * 0.9 + vec3(0.18), vec3(1.0), 0.25 + 0.35 * f) * (0.9 + 0.25 * uBeat); gl_FragColor = vec4(c, 1.0); }';
-function bodyMat(seam, pal) {
-  return new THREE.ShaderMaterial({ uniforms: { uBody: { value: new THREE.Color(pal.body) }, uKey: pal.key, uAcc: pal.acc, uTime: pal.time, uBeat: pal.beat, uSeam: { value: seam }, uY0: { value: 0 }, uY1: { value: 1 }, uBlink: pal.blink, uGaze: pal.gaze, uEff: pal.eff, uLit: pal.lit, uSway: pal.sway },
-    vertexShader: SIL_VS, fragmentShader: BODY_FS, skinning: true, side: THREE.DoubleSide, extensions: { derivatives: true } });
+  'float h31(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
+  'float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }',
+  'vec3 rimC(vec3 n){ return mix(uKey, uAcc, smoothstep(-0.55, 0.55, n.x)); }',
+  // two tones: full colour in the light, a cooler, richer version of it in shadow
+  'vec3 toon(vec3 alb, vec3 sh, vec3 n, vec3 V, float ao, float gloss){ float d = dot(n, L1) + (ao - 0.80) * 0.75; float t = ss(0.02, 0.075, d); vec3 c = mix(alb * sh, alb, t); float nv = clamp(dot(n, V), 0.0, 1.0); float g = max(dot(n, normalize(L1 + V)), 0.0); c += ss(0.955, 0.970, g) * gloss * (0.25 + alb) * t;',
+  '  float rm = ss(0.76, 0.82, 1.0 - nv) * ss(0.15, 0.35, n.y * 0.6 + abs(n.x) * 0.6) * ss(0.35, 0.6, ao); vec3 rc = rimC(n) * (0.16 + 0.14 * uBeat); c += rc * rm * (vec3(1.0) - c * 0.75); return c * uLit; }',
+  'vec3 cloth(vec3 alb, vec3 n, vec3 V, float ao, float sheen, float gloss, float shin){ return toon(alb, vec3(0.70, 0.62, 0.78), n, V, ao, gloss * 1.6); }'].join('\n');
+const SKIN_FS = [LIT, 'void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 V = normalize(vV); vec3 alb = vec3(' + FACE.skin.map(f4).join(',') + '); if (vP.y < 0.172 && abs(vP.x) < 0.25) alb = vec3(0.95);',
+  'float ao = vX.x * 1.05; { float nk = ss(0.085, 0.060, length(vP.xz)) * ss(1.385, 1.400, vP.y); ao = mix(ao, 0.9, nk); float e = 1.408 + 9.0 * vP.x * vP.x; ao = mix(ao, -1.0, nk * ss(e - 0.002, e + 0.002, vP.y)); } ' + (ST.cut ? 'float gv = vX.w, dl = dot(n, L1); alb *= mix(vec3(0.93, 0.885, 0.875), vec3(1.0), ss(0.47, 0.53, dl)); alb *= mix(vec3(1.0), vec3(0.79, 0.66, 0.64), ss(0.52, 0.78, gv)); ' : '') + 'gl_FragColor = vec4(toon(alb, vec3(0.900, 0.735, 0.735), n, V, ao, 0.0), 1.0); }'].join('\n');
+// ---- what is printed on their clothes: one pattern each, drawn flat in the model's own rest pose. q = (round the leg from its outer side, height); front and back of the tops use x and height
+const PRINTS = {
+  // Hana: blossom drifting down a ribbon of wind
+  petal: ['float wind(vec2 q){ return abs(q.x / 0.062 - 0.55 * sin(q.y * 6.5 + 0.6) - 0.35); }', 'vec3 bloom(vec3 c, vec2 q0, float off, float cell, float kind, vec3 col){ vec2 q = q0 + off, id = floor(q / cell), f = fract(q / cell) - 0.5, o = (id + 0.5) * cell - off; float h = h21(id), g = h21(id + 7.7), dens = kind < 0.5 ? 0.92 - 0.62 * smoothstep(0.35, 1.25, wind(o)) : kind < 1.5 ? 0.34 - 0.30 * smoothstep(0.4, 1.6, wind(o)) : 0.86 - 1.0 * smoothstep(-0.12, 0.06, o.x); if (kind < 1.5 && o.y > WAISTY - 0.07) dens = 0.0; f -= (vec2(g, h21(id + 3.1)) - 0.5) * 0.42; f *= cell; float a = atan(f.y, f.x) + 6.28 * g, r = length(f), R = cell * (0.20 + 0.13 * h21(id + 5.0)); float pt = abs(cos(2.5 * a)), rim = R * (0.50 + 0.50 * pow(pt, 0.55) - 0.16 * smoothstep(0.93, 1.0, pt)); float w = 0.0011; float on = step(h, dens); c = mix(c, mix(vec3(1.0, 0.95, 0.96), col, smoothstep(0.0, R, r)), on * smoothstep(w, -w, r - rim)); return mix(c, vec3(0.86, 0.30, 0.42), on * smoothstep(w, -w, r - R * 0.16)); }',
+    'vec3 legPrint(vec3 c, vec2 q, vec3 p){ float mid = 0.55 * sin(p.y * 6.5 + 0.6) + 0.35; for (int i = 0; i < 3; i++) { float o = float(i) * 0.17 - 0.17 + 0.10 * sin(p.y * 11.0 + float(i) * 2.0); c = mix(c, vec3(0.62, 0.72, 0.96), smoothstep(0.012, -0.012, abs(q.x / 0.062 - mid - o) - 0.022) * 0.75); } return bloom(bloom(c, q, 0.0, 0.072, 0.0, vec3(0.98, 0.66, 0.76)), q, 0.031, 0.045, 1.0, vec3(1.0, 0.80, 0.86)); }',
+    'vec3 topPrint(vec3 c, vec3 p){ return bloom(c, vec2(atan(p.x, abs(p.z) * 1.3) * 0.115, p.y), 0.013, 0.058, 2.0, vec3(1.0, 0.84, 0.88)); }'],
+  // Akane: flames up the trunks, a claw mark across the top
+  flame: ['float tongue(vec2 q, float n, float h, float sd){ float x = q.x / 0.062 / 6.2831853 * n + 40.0 + q.y * 3.2 + 0.18 * sin(q.y * 38.0 + sd); float id = floor(x), f = fract(x); return h * (0.30 + 0.70 * pow(1.0 - abs(2.0 * f - 1.0), 1.35) * (0.55 + 0.45 * h21(vec2(mod(id, n), sd)))) - q.y; }',
+    'vec3 legPrint(vec3 c, vec2 q, vec3 p){ vec2 r = vec2(q.x, p.y - HEMY); float w = 0.0012; c = mix(c, vec3(0.86, 0.10, 0.10), smoothstep(-w, w, tongue(r, 9.0, 0.200, 1.0))); c = mix(c, vec3(0.99, 0.44, 0.09), smoothstep(-w, w, tongue(r, 9.0, 0.145, 1.0))); c = mix(c, vec3(1.0, 0.82, 0.24), smoothstep(-w, w, tongue(r, 9.0, 0.085, 1.0))); float b = p.y - (WAISTY - 0.046); c = mix(c, vec3(0.88, 0.11, 0.11), smoothstep(-w, w, b)); return mix(c, vec3(0.97), smoothstep(w, -w, abs(b - 0.024) - 0.0035)); }',
+    'vec3 topPrint(vec3 c, vec3 p){ vec2 q = vec2(p.x * (p.z < 0.0 ? -1.0 : 1.0) + 0.012, p.y - 1.262); q = vec2(q.x * 0.50 + q.y * 0.866, q.x * 0.866 - q.y * 0.50); float w = 0.0011; for (int i = 0; i < 3; i++) { float t = q.y - (float(i) - 1.0) * 0.027 - 0.004 * sin(q.x * 60.0 + float(i)), s = (q.x + 0.006 * float(i)) / 0.082; float hw = 0.0088 * max(0.0, 1.0 - s * s) * (0.7 + 0.3 * s); c = mix(c, vec3(0.10, 0.09, 0.12), smoothstep(w, -w, abs(t) - hw - 0.0024) * step(abs(s), 1.0)); c = mix(c, vec3(0.90, 0.12, 0.11), smoothstep(w, -w, abs(t) - hw + 0.0006) * step(abs(s), 0.96)); } return c; }'],
+  // Zuri: bright bands of zigzags and diamonds
+  zigzag: ['vec3 band(vec3 c, float u, float y, float y0, float n){ float tri = abs(fract(u * n) - 0.5) * 2.0, v = (y - y0) / 0.0165, z = v + tri * 1.5; float k = floor(z), f = fract(z), w = 0.06; if (v < 0.0 || k < 1.0 || k > 8.0) return c; float m = mod(k, 5.0); vec3 a = m < 0.5 ? vec3(0.99, 0.80, 0.22) : m < 1.5 ? vec3(0.93, 0.26, 0.42) : m < 2.5 ? vec3(0.99, 0.97, 0.92) : m < 3.5 ? vec3(0.08, 0.66, 0.62) : vec3(0.98, 0.53, 0.14); return mix(vec3(0.17, 0.07, 0.22), a, smoothstep(0.12 - w, 0.12 + w, f) * smoothstep(1.0, 1.0 - w, f)); }',
+    'vec3 legPrint(vec3 c, vec2 q, vec3 p){ float u = q.x / 0.062 / 6.2831853; c = band(c, u, p.y, HEMY + 0.012, 8.0); float w = 0.0012; for (int i = 0; i < 5; i++) { float y = p.y - 0.53 - float(i) * 0.088; float s = 0.032 - abs(q.x) * 1.15 - abs(y); c = mix(c, vec3(0.99, 0.80, 0.22), smoothstep(-w, w, s)); c = mix(c, vec3(0.93, 0.26, 0.42), smoothstep(-w, w, s - 0.011)); c = mix(c, vec3(0.99, 0.97, 0.92), smoothstep(-w, w, s - 0.021)); } return c; }',
+    'vec3 topPrint(vec3 c, vec3 p){ float u = atan(p.x / 0.128, (p.z - 0.006) / 0.094) / 6.2831853 + 0.5; return band(c, u, p.y, BOTY + 0.004, 14.0); }'],
+  // Ren: a lit-up hexagon mesh
+  hex: ['vec4 hx(vec2 p){ vec2 s = vec2(1.0, 1.7320508); vec4 c = floor(vec4(p, p - vec2(0.5, 0.8660254)) / s.xyxy) + 0.5; vec4 h = vec4(p - c.xy * s, p - vec2(0.5, 0.8660254) - c.zw * s); return dot(h.xy, h.xy) < dot(h.zw, h.zw) ? vec4(h.xy, c.xy) : vec4(h.zw, c.zw + 9.7); }',
+    'vec3 mesh(vec3 c, vec2 q, float sz, float kind, vec3 a, vec3 b){ vec4 h = hx(q / sz); vec2 o = q - h.xy * sz; float k = kind < 0.5 ? 0.95 - 0.95 * smoothstep(0.35, 1.45, abs(o.x) / 0.062 + 0.25 * sin(o.y * 9.0)) : max(0.97 - 0.99 * smoothstep(0.018, 0.088, abs(o.y - 1.19 - o.x)), 0.42 - 0.50 * smoothstep(0.0, 0.09, o.y - 0.99)); vec2 g = abs(h.xy); float e = 0.5 - max(dot(g, vec2(0.5, 0.8660254)), g.x), w = 0.028, r = h21(h.zw); return mix(c, r < k * 0.36 ? b : a, step(r, k) * smoothstep(0.050 - w, 0.050 + w, e)); }',
+    'vec3 legPrint(vec3 c, vec2 q, vec3 p){ return mesh(c, q, 0.030, 0.0, vec3(0.08, 0.42, 0.47), vec3(0.30, 0.90, 0.86)); }',
+    'vec3 topPrint(vec3 c, vec3 p){ return mesh(c, vec2(atan(p.x, abs(p.z) * 1.3) * 0.125, p.y), 0.036, 1.0, vec3(0.05, 0.27, 0.33), vec3(0.42, 0.95, 0.88)); }'],
+  // Kai: surf on the shorts, a sunset across the chest
+  wave: ['float crest(float u, float n, float ph){ float f = fract(u * n + ph); return pow(1.0 - abs(2.0 * f - 1.0), 0.75) * 0.022 + 0.010 * sin(u * 6.2831853 * 2.0 + ph * 9.0); }',
+    'vec3 legPrint(vec3 c, vec2 q, vec3 p){ float u = q.x / 0.062 / 6.2831853 + p.y * 0.25, y = p.y - HEMY, w = 0.0012; for (int i = 0; i < 4; i++) { float fi = float(3 - i), t = 0.032 + 0.040 * fi + crest(u, 5.0, fi * 0.37) - y; vec3 a = fi > 2.5 ? vec3(0.60, 0.86, 0.90) : fi > 1.5 ? vec3(0.22, 0.66, 0.80) : fi > 0.5 ? vec3(0.10, 0.40, 0.64) : vec3(0.08, 0.20, 0.42); c = mix(c, vec3(0.99), smoothstep(-w, w, t)); c = mix(c, a, smoothstep(-w, w, t - 0.0055)); } return c; }',
+    'vec3 topPrint(vec3 c, vec3 p){ float s = p.z < 0.0 ? -1.0 : 1.0; vec2 q = vec2(p.x * s, p.y - 1.130); float w = 0.0012, r = length(q); float stripe = step(0.30, fract(q.y / 0.0165 + 0.15)) + step(0.035, q.y); vec3 sun = mix(vec3(0.98, 0.36, 0.34), vec3(1.0, 0.80, 0.28), smoothstep(-0.01, 0.066, q.y)); c = mix(c, sun, smoothstep(w, -w, r - 0.066) * step(0.0, q.y) * min(1.0, stripe)); for (int i = 0; i < 3; i++) { float fi = float(i), y = q.y + 0.010 + fi * 0.016 + 0.0035 * sin(q.x * 70.0 + fi * 1.7); vec3 a = fi < 0.5 ? vec3(0.40, 0.80, 0.88) : fi < 1.5 ? vec3(0.22, 0.60, 0.76) : vec3(0.16, 0.42, 0.62); c = mix(c, a, smoothstep(w, -w, abs(y) - 0.0034) * smoothstep(0.118, 0.100, abs(q.x))); } return c; }']
+};
+const PRINT = PRINTS[ST.pat], SHOE = v3(ST.shoe || [0.93, 0.94, 0.96]);
+const KIT_FS = ['#define HEMY ' + f4(FACE.hem || FACE.ank), '#define WAISTY ' + f4(FACE.waist), '#define BOTY ' + f4(FACE.bot || 1.0), LIT, 'float h21(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }'].concat(PRINT || [], ['uniform float uKind;', 'void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 V = normalize(vV); vec3 p = vP; float ax = abs(p.x), ao = vX.x, hem = vX.z * 0.05; vec3 acc = uAcc * 0.88 + 0.02; vec3 c;',
+  'if (uKind < 0.5) {',                                                                              // leggings: dark stretch knit, a wide waistband, a mesh panel and a stripe down the outside
+  '  vec3 alb = ' + v3(ST.leg) + ' ; float w = fwidth(p.y) + 0.0002; float band = ss(' + f4(FACE.waist - 0.040) + ' - w, ' + f4(FACE.waist - 0.040) + ' + w, p.y); float seam = ss(0.0012, 0.0004, abs(p.y - ' + f4(FACE.waist - 0.040) + ')); alb = mix(alb, ' + v3(ST.leg, 1.25) + ', band);',
+  '  vec3 nr = n; float side = p.z - mix(0.004, 0.012, ss(0.3, 0.9, p.y)); float outer = step(ax, 0.30) * step(0.055 + 0.03 * ss(0.5, 0.95, p.y), ax); float st = ss(0.0050 + w, 0.0050 - w, abs(side)) * outer * (1.0 - band); float pan = ss(0.0200 + w, 0.0200 - w, abs(side)) * outer * (1.0 - band); ' + (PRINT ? '{ float ys = ss(0.1, 0.9, p.y); alb = legPrint(alb, vec2(atan(p.z - mix(0.004, 0.012, ys), ax - mix(0.108, 0.088, ys)) * 0.062, p.y), p); }' : 'alb = mix(alb, ' + v3(ST.leg, 1.35) + ', pan * 0.8); alb = mix(alb, acc, st);'),
+  '  alb *= 1.0 - 0.55 * seam; alb = mix(alb, acc, ss(0.0065, 0.0055, hem) * step(0.6, p.y)); c = cloth(alb, n, V, max(ao, 0.62), 0.60, 0.085, 11.0); }',
+  'else if (uKind < 1.5) {',                                                                         // the top: the world's accent colour, white piping, a stitched under-band
+  '  vec3 base = ' + (ST.top ? v3(ST.top) : 'acc') + '; vec3 alb = base; ' + (PRINT ? 'if (gl_FrontFacing) alb = topPrint(alb, p); ' : '') + 'float bot = p.y - ' + f4(FACE.bot || (FACE.male ? 0.9 : FACE.yn - 0.070)) + '; float band = ss(0.0205, 0.0195, bot); alb = mix(alb, ' + (ST.top ? 'acc' : 'acc * 0.80') + ', band); alb *= 1.0 - 0.4 * ss(0.0010, 0.0003, abs(bot - 0.0200)); alb = mix(alb, ' + v3(ST.trim) + ', ss(0.0052, 0.0042, hem) * (1.0 - band)); c = cloth(alb, n, V, max(ao, 0.98), 0.45, 0.0, 20.0); }',
+  'else if (uKind < 2.5) {',                                                                         // trainers: white upper, accent flashes, a two-part sole
+  '  float y = p.y; vec3 alb = ' + SHOE + '; float w = fwidth(y) + 0.0003; alb = mix(alb, acc, ss(0.046 - w, 0.046 + w, y) * ss(0.056 + w, 0.056 - w, y)); float fl = abs(fract((p.z * 0.9 + y * 0.55) * 26.0) - 0.5); alb = mix(alb, acc, ss(0.16, 0.13, fl) * step(0.060, y) * step(y, 0.094) * step(-0.02, p.z) * step(p.z, 0.085) * 0.9); alb = mix(alb, vec3(0.13, 0.14, 0.20), ss(0.0125 + w, 0.0125 - w, y)); alb = mix(alb, acc, step(0.112, y)); c = cloth(alb, n, V, max(ao, 0.25), 0.2, 0.22, 34.0); }',
+  'else if (uKind < 3.5) { vec3 alb = vec3(0.92) * (0.93 + 0.07 * sin(atan(p.z, ax - 0.105) * 46.0)); alb = mix(alb, acc, ss(0.0022, 0.0016, abs(p.y - 0.158)) + ss(0.0022, 0.0016, abs(p.y - 0.150))); c = cloth(alb, n, V, max(ao, 0.3), 0.4, 0.05, 12.0); }',      // ribbed socks
+  'else if (uKind > 4.5) { n.z = abs(n.z); c = cloth(vec3(0.86, 0.82, 0.77), n, V, 0.75, 0.1, 0.15, 40.0); }',      // teeth
+  'else { c = cloth(acc * 0.92, n, V, max(ao, 0.35), 0.7, 0.10, 14.0); }',                            // hair tie
+  'gl_FragColor = vec4(c, 1.0); }']).join('\n');
+// the face is painted: its picture carries the light, the shader only adds the turn of the cheek and the rim
+const FACE_FS = [LIT, 'uniform sampler2D uTex; varying vec2 vUv2;', 'void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 V = normalize(vV); vec3 c = texture2D(uTex, vUv2).rgb; float sk = step(vX.y, 0.2); float t = ss(-0.30, -0.24, dot(n, L1)); c = mix(c * mix(vec3(1.0), vec3(0.900, 0.735, 0.735), sk), c, t);',
+  'float nv = clamp(dot(n, V), 0.0, 1.0); c += rimC(n) * ss(0.76, 0.82, 1.0 - nv) * sk * 0.07; gl_FragColor = vec4(c * uLit, 1.0); }'].join('\n');
+const FACEA_FS = [LIT, 'uniform sampler2D uTex; varying vec2 vUv2;', 'void main(){ vec4 t = texture2D(uTex, vUv2); if (t.a < 0.02) discard; gl_FragColor = vec4(t.rgb * uLit, t.a); }'].join('\n');
+// hair: the painted strands set the tone; a halo of light runs round the crown
+const HAIR_FS = [LIT, 'uniform sampler2D uTex; varying vec2 vUv2;', 'void main(){ vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 V = normalize(vV); vec3 tx = texture2D(uTex, vUv2).rgb; float st = ss(0.07, 0.36, dot(tx, vec3(0.34))); vec3 alb = mix(' + v3(ST.hair[0]) + ', ' + v3(ST.hair[1]) + ', st);',
+  'float d = dot(n, L1); vec3 c = mix(alb * vec3(0.62, 0.58, 0.76), alb, ss(-0.12, 0.02, d + (st - 0.4) * 0.12)); float nv = clamp(dot(n, V), 0.0, 1.0); float h = n.y + (st - 0.5) * 0.16; c += ' + v3(ST.shine) + ' * ss(0.40, 0.47, h) * ss(0.68, 0.61, h) * ss(0.05, 0.35, n.z) * step(vX.y, 0.001) * 0.42;',
+  'c += rimC(n) * ss(0.78, 0.86, 1.0 - nv) * (0.08 + 0.12 * uBeat); gl_FragColor = vec4(c * uLit, 1.0); }'].join('\n');
+const INK_FS = 'uniform vec3 uInk; uniform float uLit; void main(){ gl_FragColor = vec4(uInk * uLit, 1.0); }';
+const INKS = { skin: [0.42, 0.20, 0.19], face: [0.42, 0.20, 0.19], hair: [0.075, 0.045, 0.060], leg: [0.045, 0.050, 0.095], top: [0.20, 0.09, 0.17], shoe: [0.17, 0.18, 0.27], sock: [0.24, 0.25, 0.34], tie: [0.20, 0.09, 0.17] };
+const KINDS = { leg: 0, top: 1, shoe: 2, sock: 3, tie: 4 }, TEX = {};
+function boxerTex(part) {          // pictures travel inside coach_model.js; the figure waits for them before it shows
+  const src = (D.tex || {})[part]; if (!src) return null; if (TEX[part]) return TEX[part];
+  const t = new THREE.Texture(), im = new Image(); t.flipY = false; t.anisotropy = 4; if (part === 'hair') t.wrapS = t.wrapT = THREE.RepeatWrapping; im.onload = () => { t.image = im; t.needsUpdate = true; }; im.src = src; return (TEX[part] = t);
+}
+function boxerMat(part, pal, ink) {
+  const fs = ink ? INK_FS : part === 'skin' ? SKIN_FS : part === 'hair' ? HAIR_FS : part === 'face' ? FACE_FS : part === 'facea' ? FACEA_FS : KIT_FS, df = part === 'face' || part === 'facea' ? { FACEMOVE: 1 } : part === 'hair' ? { HAIR: 1 } : {}; if (ink) { df.INK = 1; if (part === 'skin') df.SKIN = 1; }
+  return new THREE.ShaderMaterial({ defines: df,
+    uniforms: { uKey: pal.key, uAcc: pal.acc, uTime: pal.time, uBeat: pal.beat, uBlink: pal.blink, uGaze: pal.gaze, uEff: pal.eff, uLit: pal.lit, uSway: pal.sway, uTex: { value: boxerTex(part) }, uKind: { value: KINDS[part] || 0 }, uInk: { value: new THREE.Vector3().fromArray(INKS[part] || [0.1, 0.06, 0.08]) } },
+    vertexShader: BOX_VS, fragmentShader: fs, skinning: true, side: ink ? THREE.BackSide : THREE.DoubleSide, transparent: part === 'facea', depthWrite: part !== 'facea', extensions: { derivatives: true } });
+}
+// draws a model's parts, then each again as its own ink line
+function dressBoxer(model, pal) {
+  const parts = []; model.traverse(o => { if (o.isSkinnedMesh) parts.push(o); });
+  for (const o of parts) { const part = o.material && o.material.name || 'skin'; o.material = boxerMat(part, pal); o.frustumCulled = false; if (part === 'facea') { o.renderOrder = 3; continue; }
+    const k = new THREE.SkinnedMesh(o.geometry, boxerMat(part, pal, true)); k.frustumCulled = false; k.name = 'ink'; o.parent.add(k); k.position.copy(o.position); k.quaternion.copy(o.quaternion); k.scale.copy(o.scale); k.bind(o.skeleton, o.bindMatrix); }
+}
+return dressBoxer;
 }
 const GLOVE_VS = 'attribute float aPart; varying vec3 vN; varying vec3 vV; varying float vP; varying vec3 vL; void main(){ vP = aPart; vL = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vN = normalize(normalMatrix * normal); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }';
-// leather glove: a padded fist, a thumb along its side, a cuff with a contrasting wrist strap; a soft sheen, flaring on a hit
-const GLOVE_FS = 'uniform vec3 uBody; uniform float uHit; varying vec3 vN; varying vec3 vV; varying float vP; varying vec3 vL; void main(){ vec3 n = normalize(vN); float f = pow(1.0 - abs(dot(n, normalize(vV))), 2.0); float sp = pow(max(dot(reflect(-normalize(vV), n), normalize(vec3(0.3, 0.8, 0.5))), 0.0), 20.0);' +
-  ' float lum = dot(uBody, vec3(0.3, 0.55, 0.15)); vec3 base = uBody; if (vP > 1.5 && vP < 2.5) base = uBody * 0.78; if (vP > 2.5) base = lum > 0.55 ? mix(uBody, vec3(0.08, 0.09, 0.14), 0.82) : mix(uBody, vec3(1.0), 0.8);' +
-  ' float sh = 0.55 + 0.45 * max(n.y, 0.0); vec3 c = base * sh + vec3(1.0) * (f * 0.38 + sp * (vP > 2.5 ? 0.25 : 0.6)); c = mix(c, c * 1.30 + uBody * 0.22 + vec3(0.10), uHit * 0.6); gl_FragColor = vec4(c, 1.0); }';
+// leather glove: grain, padded panels with stitched seams, creases where the fist closes, a two-tone strap; a soft sheen, flaring on a hit
+const GLOVE_FS = ['uniform vec3 uBody; uniform float uHit; varying vec3 vN; varying vec3 vV; varying float vP; varying vec3 vL;',
+  'float h31(vec3 p){ p = fract(p * vec3(0.1031, 0.1030, 0.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }',
+  'float vn(vec3 p){ vec3 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(mix(h31(i), h31(i + vec3(1,0,0)), f.x), mix(h31(i + vec3(0,1,0)), h31(i + vec3(1,1,0)), f.x), f.y), mix(mix(h31(i + vec3(0,0,1)), h31(i + vec3(1,0,1)), f.x), mix(h31(i + vec3(0,1,1)), h31(i + vec3(1,1,1)), f.x), f.y), f.z); }',
+  'float seam(float d){ return smoothstep(0.0016, 0.0005, abs(d)); }',
+  'void main(){ vec3 n = normalize(vN), V = normalize(vV); if (dot(n, V) < 0.0) n = -n; float lum = dot(uBody, vec3(0.3, 0.55, 0.15)); vec3 p = vL; float g1 = vn(p * 420.0), g2 = vn(p * 95.0); n = normalize(n + (vec3(g1, vn(p * 420.0 + 9.0), g2) - 0.5) * 0.015);',
+  ' vec3 base = uBody * (0.985 + 0.02 * g2); float sm = 0.0, gl = 1.0;',
+  ' if (vP < 0.5) { float k = p.y - 0.030 + 5.5 * p.z * p.z; sm = max(seam(k), seam(p.x + 0.030) * step(-0.02, p.y)); float st = step(0.45, fract(p.z * 210.0)) * smoothstep(0.0009, 0.0004, abs(abs(k) - 0.0030)); base = mix(base, lum > 0.55 ? vec3(0.45, 0.48, 0.56) : vec3(1.0, 0.93, 0.80), st * 0.75); float cr = smoothstep(0.75, 1.0, sin(p.x * 210.0 + 0.9 * g2)) * smoothstep(-0.025, -0.050, p.y) * smoothstep(0.02, -0.01, abs(p.z) - 0.030); base *= 1.0 - 0.16 * cr; }',
+  ' else if (vP < 1.5) { sm = seam(p.y + 0.027); base *= 0.95; }',
+  ' else if (vP < 2.5) { base = uBody * 0.80; sm = seam(p.x + 0.048); }',
+  ' else { vec3 strap = lum > 0.55 ? mix(uBody, vec3(0.08, 0.09, 0.14), 0.86) : mix(uBody, vec3(0.10, 0.06, 0.04), 0.82); base = strap * (0.9 + 0.2 * step(0.5, fract(p.x * 420.0))); base = mix(base, vec3(0.94), smoothstep(0.0062, 0.0056, abs(p.x + 0.0955)) * smoothstep(0.018, 0.017, abs(p.z)) * step(0.0, p.y)); gl = 0.35; }',
+  ' base *= 1.0 - 0.55 * sm; vec3 L1 = vec3(0.4210, 0.6215, 0.6616); float d = dot(n, L1), t = smoothstep(0.02, 0.08, d); vec3 c = mix(base * vec3(0.68, 0.62, 0.78), base, t); float nh = max(dot(n, normalize(L1 + V)), 0.0), nv = max(dot(n, V), 0.0);',
+  ' c += (vec3(0.42) * smoothstep(0.962, 0.972, nh) + uBody * smoothstep(0.68, 0.76, 1.0 - nv) * 0.22) * gl; c = mix(c, c * 1.30 + uBody * 0.22 + vec3(0.10), uHit * 0.6); gl_FragColor = vec4(c, 1.0); }'].join('\n');
 // glove mesh, in metres around the fist centre: x along the fingers, y out of the back of the hand, z toward the thumb
 function gloveGeometry() {
   const P = [], N = [], A = [], I = [];
@@ -531,7 +568,7 @@ function create(opts) {
   const shadow = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 0.9), new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false })); shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.004; shadow.renderOrder = 1;
   const ripMat = new THREE.MeshBasicMaterial({ color: pal.acc.value.clone(), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
   const ripple = new THREE.Mesh(new THREE.RingGeometry(0.64, 0.665, 72), ripMat); ripple.rotation.x = -Math.PI / 2; ripple.position.y = 0.008; ripple.renderOrder = 3;
-  C.group.add(base, shadow, pad, ripple); C.ring = ripple;
+  C.group.add(base, shadow, pad, ripple); C.ring = ripple; C.floor = on => { base.visible = shadow.visible = pad.visible = ripple.visible = on; };
   // light trails behind the gloves
   const trail = {};
   for (const sd of ['L', 'R']) {
@@ -546,30 +583,14 @@ function create(opts) {
   C.setColors = (l, r) => { gloveCol.L.set(l); gloveCol.R.set(r); paintGloves(); };
   C.setAccent = (acc, key) => { pal.acc.value.set(acc); if (key !== undefined) pal.key.value.set(key); if (C.browMat) C.browMat.color.copy(pal.acc.value); if (C.chestMat) C.chestMat.color.copy(pal.acc.value); if (C.visorMat && C.visorMat.color) C.visorMat.color.copy(pal.key.value).lerp(new THREE.Color(0xffffff), 0.35); ripMat.color.copy(pal.acc.value); };
   C.setAccent(pal.acc.value.getHex());
-  C.load = function (done) {
+  C.load = function (done, D) {      // D: one entry of PF_BOXERS
+    D = D || (root.PF_BOXERS || {})[Object.keys(root.PF_BOXERS || {})[0]];
     try {
-      if (!THREE.GLTFLoader || !root.PF_COACH_GLB || typeof atob !== 'function') throw new Error('coach model or loader missing');
-      new THREE.GLTFLoader().parse(b64buf(root.PF_COACH_GLB), '', gltf => {
+      if (!THREE.GLTFLoader || !D || !D.glb || typeof atob !== 'function') throw new Error('coach model or loader missing');
+      new THREE.GLTFLoader().parse(b64buf(D.glb), '', gltf => {
         try {
-          const model = gltf.scene, S = C.S = new Skeleton(model), suit = bodyMat(0, pal), seams = bodyMat(1, pal);
-          model.updateMatrixWorld(true);
-          model.traverse(o => { if (o.isSkinnedMesh) {
-            // each vertex remembers where it sits on the resting figure (metres): the shader paints skin, kit, hair and the face from that
-            { const g = o.geometry, pa = g.attributes.position, ja = g.attributes.skinIndex, wa = g.attributes.skinWeight, n = pa.count, a = new Float32Array(n * 3), t = v(), acc = v(), t2 = v(), m = new THREE.Matrix4();
-              const GET = [pa.getX, pa.getY, pa.getZ, pa.getW], arr = at => at.array || (at.data && at.data.array); const den = at => !at.normalized ? 1 : arr(at) instanceof Int16Array ? 1 / 32767 : arr(at) instanceof Uint16Array ? 1 / 65535 : arr(at) instanceof Int8Array ? 1 / 127 : arr(at) instanceof Uint8Array ? 1 / 255 : 1, kp = den(pa), kw = den(wa);
-              o.skeleton.bones.forEach(bn => bn.updateMatrixWorld(true)); const BM = o.skeleton.bones.map((bn, i) => new THREE.Matrix4().multiplyMatrices(bn.matrixWorld, o.skeleton.boneInverses[i]));
-              for (let i = 0; i < n; i++) { t.set(pa.getX(i), pa.getY(i), pa.getZ(i)).multiplyScalar(kp).applyMatrix4(o.bindMatrix); acc.set(0, 0, 0); let ws = 0;
-                for (let k = 0; k < 4; k++) { const w = GET[k].call(wa, i) * kw, bi = Math.round(GET[k].call(ja, i)); if (w > 0 && BM[bi]) { acc.addScaledVector(t2.copy(t).applyMatrix4(BM[bi]), w); ws += w; } }
-                if (ws > 0) acc.multiplyScalar(1 / ws); a[i * 3] = acc.x; a[i * 3 + 1] = acc.y; a[i * 3 + 2] = acc.z; }
-              g.setAttribute('aRest', new THREE.BufferAttribute(a, 3));
-              // pieces of the mesh: body (0), trainers (3), hair cap (4), ponytail (5), brows (6)
-              { const I = g.index.array, key = new Map(), canon = new Int32Array(n); for (let i = 0; i < n; i++) { const k = Math.round(a[i * 3] * 2e3) + ',' + Math.round(a[i * 3 + 1] * 2e3) + ',' + Math.round(a[i * 3 + 2] * 2e3); if (!key.has(k)) key.set(k, i); canon[i] = key.get(k); }
-                const par = Int32Array.from({ length: n }, (_, i) => i), f = x => { while (par[x] !== x) x = par[x] = par[par[x]]; return x; }; for (let q = 0; q < I.length; q += 3) { const r = f(canon[I[q]]); par[f(canon[I[q + 1]])] = r; par[f(canon[I[q + 2]])] = r; }
-                const bb = new Map(); for (let i = 0; i < n; i++) { const r = f(canon[i]); let c = bb.get(r); if (!c) bb.set(r, c = [9, 9, 9, -9, -9, -9, 0]); c[6]++; for (let k = 0; k < 3; k++) { c[k] = Math.min(c[k], a[i * 3 + k]); c[k + 3] = Math.max(c[k + 3], a[i * 3 + k]); } }
-                const hy = S.restP.Head.y, reg = new Float32Array(n); for (let i = 0; i < n; i++) { const c = bb.get(f(canon[i])); reg[i] = c[3] - c[0] > 1.0 ? 0 : c[4] < 0.3 ? 3 : c[1] > hy - 0.06 ? (c[6] < 90 && c[2] > 0 ? 6 : c[5] < -0.03 ? 5 : 4) : 0; }
-                g.setAttribute('aReg', new THREE.BufferAttribute(reg, 1)); } let y0 = 9, y1 = -9, z1 = -9; for (let i = 0; i < n; i++) { y0 = Math.min(y0, a[i * 3 + 1]); y1 = Math.max(y1, a[i * 3 + 1]); } C.restY = [y0, y1]; }
-            const joint = /Joints/i.test(o.material && o.material.name || ''), isVisor = /visor/i.test(o.name), m = isVisor ? (C.visorMat = new THREE.ShaderMaterial({ uniforms: { uKey: pal.key, uBeat: pal.beat }, vertexShader: VISOR_VS, fragmentShader: VISOR_FS, skinning: true })) : joint ? seams : suit; o.material = m; o.frustumCulled = false;
-            o.geometry.computeBoundingBox(); const bb = o.geometry.boundingBox; if (!joint && !isVisor) { m.uniforms.uY0.value = bb.min.y; m.uniforms.uY1.value = bb.max.y; seams.uniforms.uY0.value = bb.min.y; seams.uniforms.uY1.value = bb.max.y; } } });
+          const model = gltf.scene, S = C.S = new Skeleton(model);
+          boxerLook(D)(model, pal);
           for (const sd of ['L', 'R']) {                 // gloves ride on the hand bones
             const side = sd === 'L' ? 'Left' : 'Right', hb = S.bone[side + 'Hand'], mid = S.bone[side + 'HandMiddle1'], u = mid.position.length() / 0.096;
             const ws = hb.getWorldScale(v()).x, hw = hb.getWorldPosition(v()), mw = mid.getWorldPosition(v()), reach = hw.distanceTo(mw);      // sized in metres, whatever units the rig uses
@@ -578,18 +599,9 @@ function create(opts) {
             const th = S.bone[side + 'HandThumb1'], thumbW = th ? th.getWorldPosition(v()).sub(hw) : Z.clone(), sgn = Math.sign(thumbW.dot(Z)) || 1;
             const geo = gloveGeometry(); if (sgn < 0) { geo.scale(1, 1, -1); const ix = geo.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
             const g = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { uBody: { value: new THREE.Color() }, uHit: { value: 0 } }, vertexShader: GLOVE_VS, fragmentShader: GLOVE_FS, side: THREE.DoubleSide }));
+            g.add(new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz += normalize(normalMatrix * normal) * clamp(-mv.z * 0.00085, 0.0012, 0.0052); gl_Position = projectionMatrix * mv; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.13, 0.10, 0.16, 1.0); }', side: THREE.BackSide })));      // ink line
             const qW = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(F, U, Z)), qH = hb.getWorldQuaternion(new THREE.Quaternion());
             g.quaternion.copy(qH.invert().multiply(qW)); g.position.copy(mid.position).multiplyScalar(0.05 / Math.max(reach, 1e-4) + 0.25); g.scale.setScalar(1.06 / ws); hb.add(g); gloves[sd] = g;
-          }
-          if (S.restP.LeftEye && /Joints/i.test(JSON.stringify(gltf.parser.json.materials || []))) { // a visor across the face, so the front of the figure reads at a glance (a blank head looks the same from behind)
-            const eL = S.restP.LeftEye, eR = S.restP.RightEye, hy = (eL.y + eR.y) / 2 - 0.004, hc = S.restP.Head;
-            const cz = hc.z + 0.012;                                                     // the head is an ellipse, about 0.09 m to the side and 0.125 m to the front
-            const vis = new THREE.Mesh(new THREE.CylinderGeometry(1, 0.97, 0.042, 32, 1, true, -1.0, 2.0), C.visorMat = new THREE.MeshBasicMaterial({ color: pal.key.value.clone().lerp(new THREE.Color(0xffffff), 0.35), side: THREE.DoubleSide }));
-            vis.scale.set(0.098, 1, 0.132); vis.position.set(hc.x, hy, cz); vis.updateMatrixWorld(true); model.updateMatrixWorld(true); S.bone.Head.attach(vis);
-            const brow = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.008, 32, 1, true, -1.15, 2.3), new THREE.MeshBasicMaterial({ color: pal.acc.value, side: THREE.DoubleSide }));
-            brow.scale.set(0.1, 1, 0.134); brow.position.set(hc.x, hy + 0.036, cz - 0.004); brow.updateMatrixWorld(true); S.bone.Head.attach(brow); C.browMat = brow.material;
-            const chest = new THREE.Mesh(new THREE.BoxGeometry(0.016, 0.15, 0.006), C.chestMat = new THREE.MeshBasicMaterial({ color: pal.acc.value.clone() }));       // a lit line down the sternum
-            chest.position.set(0, 1.285, 0.153); chest.rotation.x = -0.12; chest.updateMatrixWorld(true); S.bone.Spine1.attach(chest);
           }
           for (const sd of ['Left', 'Right']) for (const f of ['Thumb1', 'Index1', 'Middle1', 'Ring1', 'Pinky1']) { const fb = S.bone[sd + 'Hand' + f]; if (fb) fb.scale.setScalar(0.3); }      // fingers tuck inside the glove
           paintGloves(); holder.add(model); C.book = new Book(S); C.pose.set(C.book.guard); S.solve(C.pose, 0); C.ready = true; C.group.visible = C.visible;
@@ -609,18 +621,24 @@ function create(opts) {
     C.southW += ((ctx.lead === 'R' ? 1 : 0) - C.southW) * (ctx.instant ? 1 : Math.min(1, dt * 3.2)); const sw = smooth(C.southW);
     mirrorPose(B.guard, _gS); lerpPose(B.guard, _gS, sw, _base); const G0 = B.guard; _gB.set(_base);
     // guard is never still: a bounce on the beat, a slow sway and weight shift, small drifts of the hands and head
-    // …and a boxer's bounce: weight rocks onto the front foot on every beat and back onto the rear foot between beats, heels lifting in turn
-    const on = ctx.beats === false ? 0 : 1, life = on, kb = [1, 2 / 3, 0.5].reduce((a, k) => Math.abs(k / spb - 1.5) < Math.abs(a / spb - 1.5) ? k : a, 1), rock = Math.cos(Math.PI * 2 * bn * kb), fwd = 0.5 + 0.5 * rock, bob = on * (0.5 + 0.5 * Math.cos(Math.PI * 4 * bn * kb));      // one easy rock every two beats, a soft dip as the weight lands
+    // The bounce comes from ankles and knees: she lands on the balls of both feet on the beat, the knees give, then she springs up light, once per
+    // beat (every second beat in fast songs). The feet travel a hand's width in and out, only while she is light, and the hips go with them.
+    const on = ctx.beats === false ? 0 : 1, life = on, kb = 1 / spb > 2.2 ? 0.5 : 1, hz = kb / spb, bb = bn * kb, SPR = x => { const a = Math.PI * 2 * (x - 0.13); return 0.5 - 0.5 * Math.cos(a - 0.38 * Math.sin(a)); };      // 0 = knees loaded, 1 = light
     let busy = 0; { const mp = ctx.map || []; let lo = 0, hi = mp.length; const from = bn - 0.5 / spb; while (lo < hi) { const m = (lo + hi) >> 1; if (mp[m].beatAbs < from) lo = m + 1; else hi = m; }
       for (let i = lo; i < mp.length; i++) { const t = (bn - mp[i].beatAbs) * spb; if (t < -0.5) break; busy = Math.max(busy, 1 - smooth((Math.abs(t + 0.05) - 0.16) / 0.26)); } }
     C._busy = (C._busy || 0) + (busy - (C._busy || 0)) * Math.min(1, dt * 10);
     const amp = on * (ctx.bounce === undefined ? 1 : ctx.bounce) * (1 - 0.45 * smooth(C.wRest || 0)) * (1 - 0.85 * C._busy);
-    _base[I.pz] += 0.045 * amp * rock; _base[I.py] -= 0.03 * amp * bob; _base[I.ppit] += 0.018 * amp * rock;
-    { const two = Math.cos(Math.PI * bn * kb + 0.6); _base[I.px] += 0.03 * amp * two; _base[I.cyaw] += 0.03 * amp * two; }      // and a slow shift side to side, shoulders rolling with it
-    { const front = 0.10 * amp * (1 - fwd), rear = 0.20 * amp * fwd; _base[I.LF + 4] += front + (rear - front) * sw; _base[I.RF + 4] += rear + (front - rear) * sw; }
-    { const lag = 0.5 + 0.5 * Math.cos(Math.PI * 4 * (bn * kb - 0.05)); _base[I.LH + 1] -= 0.018 * amp * lag; _base[I.RH + 1] -= 0.018 * amp * lag; }      // gloves trail the body by a moment
+    const am = amp * Math.min(1.1, 1.75 / hz) * (1 + 0.12 * Math.sin(tn * 0.9)), up = SPR(bb), low = 1 - up, half = Math.cos(Math.PI * bb);
+    { const leg = Math.floor(bb), f = bb - leg, STEP = [0, 1, 1, 0, -1, -1, 0, 0], a = STEP[((leg % 8) + 8) % 8], b = STEP[(((leg + 1) % 8) + 8) % 8], trav = 0.030 * am;      // in, in, back out, out: a small step now and then, not a metronome
+      const go = t => a + (b - a) * smooth((t - 0.43) / 0.38), zF = trav * go(f + 0.05), zR = trav * go(f - 0.05), zL = zF + (zR - zF) * sw, zr = zR + (zF - zR) * sw;
+      _base[I.LF + 1] += zL; _base[I.RF + 1] += zr; _base[I.pz] += trav * go(f) + 0.008 * am * half;
+      const air = smooth((up - 0.62) / 0.38) * am; _base[I.LF + 2] += 0.010 * air; _base[I.RF + 2] += 0.010 * air; }
+    _base[I.py] += am * (0.030 * up - 0.020); _base[I.ppit] += 0.030 * am * low; _base[I.cpit] += 0.022 * am * low; _base[I.hpit] -= 0.045 * am * low;      // knees give, the trunk folds a touch, the eyes stay level
+    { const front = am * (0.07 + 0.20 * up), rear = am * (0.02 + 0.13 * up); _base[I.LF + 4] += front + (rear - front) * sw; _base[I.RF + 4] += rear + (front - rear) * sw; }
+    _base[I.px] += 0.006 * am * half; _base[I.cyaw] += 0.018 * am * half;
+    { const lag = 1 - SPR(bb - 0.09); _base[I.LH + 1] -= 0.013 * am * lag; _base[I.RH + 1] -= 0.011 * am * lag; }      // gloves settle a moment after the body
     const S2 = Math.PI * 2;
-    _base[I.px] += life * (0.016 * Math.sin(S2 * 0.21 * tn) + 0.006 * Math.sin(Math.PI * bn)); _base[I.pz] += life * 0.009 * Math.sin(S2 * 0.13 * tn + 1.3);
+    _base[I.px] += life * 0.006 * Math.sin(S2 * 0.17 * tn); _base[I.pz] += life * 0.004 * Math.sin(S2 * 0.13 * tn + 1.3);
     _base[I.pyaw] += life * 0.025 * Math.sin(S2 * 0.17 * tn + 0.1); _base[I.cyaw] += life * 0.04 * Math.sin(S2 * 0.17 * tn + 0.5); _base[I.crol] += life * 0.015 * Math.sin(S2 * 0.21 * tn + 2);
     _base[I.hyaw] += life * 0.035 * Math.sin(S2 * 0.11 * tn + 2.0); _base[I.hpit] += life * 0.02 * Math.sin(S2 * 0.23 * tn);
     for (const [o, f] of [[I.LH, 0.31], [I.RH, 0.37]]) { _base[o] += life * 0.010 * Math.sin(S2 * f * tn); _base[o + 1] += life * 0.012 * Math.sin(S2 * f * 1.3 * tn + 1); _base[o + 2] += life * 0.010 * Math.sin(S2 * f * 0.8 * tn + 2); }
@@ -628,14 +646,14 @@ function create(opts) {
     let soon = false; { const mp = ctx.map || []; let lo = 0, hi = mp.length; const from = bn - 0.2 / spb; while (lo < hi) { const m = (lo + hi) >> 1; if (mp[m].beatAbs < from) lo = m + 1; else hi = m; } soon = lo < mp.length && (mp[lo].beatAbs - bn) * spb < 0.9; }
     const kR = Math.min(1, dt * (soon ? 7 : 3.5));
     C.wRest += ((ctx.rest && !ctx.stretch && !soon ? 1 : 0) - C.wRest) * kR;
-    if (C.wRest > 0.002) { mirrorPose(B.relaxed, _rS); lerpPose(B.relaxed, _rS, sw, _tmp); for (const k of [I.px, I.py, I.pz, I.ppit, I.LF + 4, I.RF + 4]) _tmp[k] += _base[k] - _gB[k]; lerpPose(_base, _tmp, smooth(C.wRest), _base); }
+    if (C.wRest > 0.002) { mirrorPose(B.relaxed, _rS); lerpPose(B.relaxed, _rS, sw, _tmp); for (const k of [I.px, I.py, I.pz, I.ppit, I.cpit, I.hpit, I.LF + 1, I.RF + 1, I.LF + 2, I.RF + 2, I.LF + 4, I.RF + 4]) _tmp[k] += _base[k] - _gB[k]; lerpPose(_base, _tmp, smooth(C.wRest), _base); }
     const map = ctx.map || []; C.hitNow = null;
     if (map.length) {
       let lo = 0, hi = map.length; const from = bn - 1.4 / spb; while (lo < hi) { const m = (lo + hi) >> 1; if (map[m].beatAbs < from) lo = m + 1; else hi = m; }
       for (let i = lo; i < map.length; i++) {
         const e = map[i]; let t = (bn - e.beatAbs) * spb; if (t < -1.0) break;
         const lead = e.lead || ctx.lead || 'L', name = moveName(e, lead), m = name && B.moves[name]; if (!m) continue;
-        const isPunch = /^(jab|cross|lhook|rhook|lupper|rupper)/.test(name); if (isPunch) t += ctx.early || 0;      // a guide shows the punch a touch ahead of the beat, so the player has time to follow
+        const isPunch = /^(jab|cross|lhook|rhook|lupper|rupper)/.test(name); if (isPunch || /^block/.test(name)) t += ctx.early || 0;      // a guide shows the punch a touch ahead of the beat, so the player has time to follow
         const gp = i > 0 ? (e.beatAbs - map[i - 1].beatAbs) * spb : 9, gn = i < map.length - 1 ? (map[i + 1].beatAbs - e.beatAbs) * spb : 9;
         let on = false;
         if (/^(jab|cross|lhook|rhook|lupper|rupper)/.test(name)) on = punchDelta(m, name, t, gp > 1e-3 ? gp : 9, gn > 1e-3 ? gn : 9, G0, _d);
@@ -705,5 +723,11 @@ function create(opts) {
   C.setPose = function (P) { if (C.ready) { C.pose.set(P); C.S.solve(C.pose, 0); } };
   return C;
 }
-root.PFCoach = { create, N, I, mirrorPose, lerpPose, moveName, evalMove };
+// one glove on its own (hand: 'L' or 'R'), in metres round the fist, for a scene with no coach in it
+function glove(hand, color) {
+  const geo = gloveGeometry(); if (hand === 'R') { geo.scale(1, 1, -1); const ix = geo.index.array; for (let k = 0; k < ix.length; k += 3) { const t = ix[k + 1]; ix[k + 1] = ix[k + 2]; ix[k + 2] = t; } }
+  const g = new THREE.Mesh(geo, new THREE.ShaderMaterial({ uniforms: { uBody: { value: new THREE.Color(color) }, uHit: { value: 0 } }, vertexShader: GLOVE_VS, fragmentShader: GLOVE_FS, side: THREE.DoubleSide }));
+  g.add(new THREE.Mesh(geo, new THREE.ShaderMaterial({ vertexShader: 'void main(){ vec4 mv = modelViewMatrix * vec4(position, 1.0); mv.xyz += normalize(normalMatrix * normal) * clamp(-mv.z * 0.00085, 0.0012, 0.0052); gl_Position = projectionMatrix * mv; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.13, 0.10, 0.16, 1.0); }', side: THREE.BackSide }))); return g;
+}
+root.PFCoach = { create, N, I, mirrorPose, lerpPose, moveName, evalMove, glove };
 })(typeof window !== 'undefined' ? window : globalThis);

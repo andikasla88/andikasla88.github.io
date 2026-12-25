@@ -3,8 +3,8 @@
    Libraries, fonts and the pose model from their CDNs: saved the first time they load, then served from the saved copy.
    Music is streamed with range requests, so it always comes from the local server. */
 'use strict';
-const VERSION = 'pulsefist-v18';
-const CORE = ['./', 'index.html', 'jelly.html', 'manifest.json', 'moves.html', 'beatfinder.js', 'coach.js', 'coach_model.js', 'GLTFLoader.js', 'environments.js', 'exercises.js', 'music.js', 'post.js', 'targets.js', 'tracks.js',
+const VERSION = 'pulsefist-v46';
+const CORE = ['./', 'index.html', 'jelly.html', 'manifest.json', 'moves.html', 'beatfinder.js', 'coach.js', 'cast.js', 'boxer_hana.js', 'GLTFLoader.js', 'environments.js', 'exercises.js', 'camp.js', 'gym.js', 'holder.js', 'mitts.js', 'bag.js', 'music.js', 'post.js', 'punches.js', 'targets.js', 'tracks.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 const CDN = ['cdnjs.cloudflare.com', 'cdn.jsdelivr.net', 'storage.googleapis.com', 'fonts.googleapis.com', 'fonts.gstatic.com', 'unpkg.com'];
 
