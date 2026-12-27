@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FABLE PULSEFIST — webcam rhythm boxing</title>
 <link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin><link rel="preconnect" href="https://storage.googleapis.com" crossorigin>
 <meta name="theme-color" content="#0d0f1e">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -74,7 +75,8 @@ button{ cursor:pointer; border:0; background:none; }
 
 /* ---------- PIP ---------- */
 #pip{ position:fixed; left:calc(16px + var(--sal)); bottom:calc(16px + var(--sab)); width:212px; height:159px; border-radius:12px; overflow:hidden; background:#0a0c16; border:1px solid var(--line); z-index:14; }
-#cam{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scaleX(-1); }
+#cam{ position:fixed; left:0; top:0; width:2px; height:2px; opacity:.01; pointer-events:none; z-index:0; }      /* only the source: its picture is drawn into #pipCv, because iPhones may never paint a video that started out of sight */
+#pipMsg{ position:absolute; left:0; right:0; bottom:0; padding:3px 4px 4px; background:#f0355a; color:#fff; font-family:Rajdhani,"Segoe UI",sans-serif; font-size:15px; line-height:1; font-weight:700; text-align:center; } #pipMsg:empty{ display:none; }
 #pipCv{ position:absolute; inset:0; width:100%; height:100%; }
 #pipInfo{ position:absolute; top:4px; left:7px; font:600 10px/1.2 var(--fd); letter-spacing:.06em; color:rgba(255,255,255,.82); text-shadow:0 1px 2px #000; }
 
@@ -272,7 +274,7 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
   #qHead{ padding:8px 18px 6px 24px; } #todayTitle{ font-size:25px; } #todayMeta{ font-size:24px; } #today .seg{ margin:8px 4px 0 10px; } #today .link{ min-height:40px; font-size:15.500px; } #menu .btn.primary{ min-height:58px; font-size:33px; } #menu .btn.primary:disabled{ font-size:22px; }
   .title{ top:calc(12px + var(--sat)); padding:10px 34px 10px 18px; font-size:35px; } .back{ top:calc(12px + var(--sat)); width:72px; height:55px; } .back .ic{ width:27px; height:27px; }
   .setup{ grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto; padding-bottom:calc(26px + var(--sab)); } .setup .spot{ min-height:0; } .panel{ width:100%; } .setup:not(.who) .panel{ max-height:calc(100dvh - 124px - var(--sat) - var(--sab)); } .pBody{ padding:16px 20px 6px 20px; } .pFoot{ padding:10px 24px 20px 20px; } .intro{ font-size:16px; margin-bottom:8px; } .opt{ margin:8px 0; gap:6px; } .opt > label{ width:70px; font-size:16px; } #menu .seg button{ font-size:19px; padding:0 4px; } #menu .speedSeg button{ font-size:17px; }
-  #castList{ grid-template-columns:repeat(5,1fr); gap:5px; } .c span{ display:none !important; } .who button.c{ padding:4px 4px 6px; } .c img{ aspect-ratio:1; } .c b{ font-size:20px; margin-top:4px; } #calGrid span{ height:31px; } #cardName{ font-size:42px; } #menu #woFocus button{ font-size:17px; padding:0; } #setTab{ flex:none; }
+  #castList{ gap:7px; } .c span{ display:none !important; } .who button.c{ padding:4px 4px 5px; } .c img{ aspect-ratio:8/5; max-height:74px; object-position:50% 36%; } .c b{ font-size:21px; margin-top:4px; } #calGrid span{ height:31px; } #cardName{ font-size:42px; } #menu #woFocus button{ font-size:17px; padding:0; } #setTab{ flex:none; }
   .full{ padding:calc(82px + var(--sat)) 0 calc(26px + var(--sab)); gap:10px; } .full #exTabs{ width:calc(100% - 28px); } .full #exTabs button{ font-size:18.500px; min-height:46px; } .cards{ gap:20px; } .ex{ width:214px; } .exBar{ grid-template-columns:1fr; padding:6px 18px 2px 20px; width:calc(100% - 26px); } .exBar .opt{ margin:6px 0 0; }
   .sheet .seg button{ font-size:19px; padding:0 4px; } .sheet h2{ font-size:42px; } .sheetHead{ margin:0 -16px; padding:12px 14px 10px 18px; }
   #hudStage b{ font-size:22px; } #secTag{ font-size:17px; } #nextCombo span{ font-size:17px; } body[data-state="menu"] #pip{ display:none !important; }
@@ -288,6 +290,7 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
   body[data-state="menu"] #pip{ display:none !important; }
 }
 @media (max-width:520px){ #settings .row:has(input[type=range]){ flex-wrap:nowrap; } #settings .row:has(input[type=range]) > label{ width:122px; flex:none; } #settings .row input[type=range]{ min-width:0; } #settings .row input[type=range] + .val{ width:48px; flex:none; } }
+@media (max-height:560px) and (orientation:landscape){ #castList{ gap:6px 8px; } .c span{ display:none !important; } .who button.c{ padding:4px 4px 5px; } .c img{ aspect-ratio:auto; height:clamp(40px,14vh,90px); object-position:50% 36%; } .c b{ font-size:20px; margin-top:4px; } .who .intro{ margin-bottom:5px; } }
 /* Fight Camp */
 #campCard{ display:flex; align-items:center; gap:14px; padding:12px 10px 8px 16px; } #campCard img{ width:104px; height:84px; object-fit:cover; object-position:50% 40%; clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%); background:#cdd7f2; flex:none; } #campCard div{ min-width:0; } #campCard em{ display:block; font-size:16px; font-weight:700; font-style:normal; color:var(--dim); } #campCard b{ display:block; font-size:31px; line-height:1; margin:1px 0 3px; } #campCard span{ display:block; font-size:16px; line-height:1.15; font-weight:600; color:var(--dim); }
 #questList{ display:flex; gap:0; padding:0 8px 0 12px; } #questList li{ flex:1; border:0; padding:6px 2px 7px; margin-left:-4px; justify-content:center; background:#e3e9f8; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); font-family:var(--fn); font-weight:800; font-style:italic; text-transform:uppercase; font-size:18px; line-height:1; }
@@ -327,6 +330,39 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
   body.tap #mtTap{ left:calc(10px + var(--sal)); right:calc(10px + var(--sar)); bottom:calc(12px + var(--sab)); gap:8px; } #mtTap button{ flex:1; width:auto; height:78px; font-size:26px; } body.tap #mtCall{ bottom:calc(104px + var(--sab)); } body.tap #mtTip{ bottom:calc(214px + var(--sab)) !important; } body.tap #mtRest{ bottom:calc(106px + var(--sab)); }
   #mtFacts{ display:none; } #mtTip{ bottom:calc(136px + var(--sab)); font-size:16.500px; width:max-content; } #mtTag{ font-size:19px; } #mtCall{ gap:1px; } #mtCall i{ min-width:60px; padding:5px 9px 6px; } #mtCall b{ font-size:34px; } #mtCall s{ font-size:13.500px; } #mtCall.many i{ min-width:48px; padding:4px 7px 5px; clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%); } #mtCall.many b{ font-size:29px; } #mtCall.many s{ font-size:11.500px; max-width:46px; white-space:normal; line-height:.95; min-height:0; } #menu #mtLevel button{ font-size:17px; padding:0; } #mtRest{ padding:10px 26px 12px 22px; } #mtRest em, #mtRest p{ font-size:18px; } #tiles{ gap:3px !important; } }
 @media (max-height:560px) and (orientation:landscape){ body[data-state="menu"][data-view="mitts"] #pip{ display:none !important; } body[data-state="mitts"] #pip{ width:84px; height:63px; } #mtTop{ top:calc(8px + var(--sat)); padding:5px 24px 5px 12px; } #mtTop b{ font-size:19px; } #mtTop em{ font-size:15px; } #mtClock{ font-size:36px; min-width:64px; } #mtCombo{ font-size:50px; } #mtPause{ width:46px; height:46px; } #mtScore{ right:calc(72px + var(--sar)); top:calc(8px + var(--sat)); } body.tap #mtTap{ left:calc(12px + var(--sal)); right:calc(12px + var(--sar)); bottom:calc(10px + var(--sab)); } #mtTap button{ width:136px; height:72px; font-size:23px; border-bottom-width:6px; } body.tap #mtRest{ bottom:calc(92px + var(--sab)); } #mtTip{ bottom:calc(92px + var(--sab)); font-size:15px; padding:5px 13px 6px; max-width:62vw; } #mtTag{ font-size:17px; } #mtCall{ bottom:calc(10px + var(--sab)); } #mtCall i{ min-width:62px; padding:3px 11px 4px; border-bottom-width:5px; } #mtCall b{ font-size:29px; } #mtCall s{ font-size:13px; } #mtRest{ bottom:calc(10px + var(--sab)); left:auto; right:calc(12px + var(--sar)); transform:none; padding:8px 24px 10px 20px; } #mtRest em, #mtRest p{ font-size:17px; } #mtSkip{ min-height:40px; font-size:19px; margin-top:4px; } #mtSum .stat{ grid-template-columns:repeat(6,1fr) !important; } #mtSum .stat b{ font-size:26px; } #mtSum #resScore{ font-size:42px; } #mtFacts, #mtBest{ display:none; } #menu .setup[data-v="mitts"] .intro{ display:none; } #tiles{ gap:1px !important; } }
+/* your move: pick a boxer, press a move */
+#ymove{ position:fixed; inset:0; z-index:15; overflow:hidden; --paper:#f7faff; --deep:#10143a; --pri:#2b49ff; --hi:#c9f53b; --hot:#f0355a; --gap:6px; color:var(--deep); font-family:var(--fn); font-style:italic; font-weight:800; text-transform:uppercase; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; } body[data-state="ymove"] #vig, body[data-state="ymove"] #pip{ display:none !important; }
+:where(#ymove) button{ border:0; border-radius:0; font:inherit; color:inherit; text-transform:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent; } #ymove button:focus-visible{ outline:4px solid var(--pri); outline-offset:-5px; }
+#ymView{ position:absolute; inset:0; touch-action:none; cursor:grab; } #ymView:active{ cursor:grabbing; }
+#ymTop{ position:absolute; top:calc(14px + var(--sat)); left:calc(16px + var(--sal)); right:calc(16px + var(--sar)); display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:start; gap:14px; pointer-events:none; } #ymTop > *{ pointer-events:auto; }
+#ymBack{ justify-self:start; width:64px; height:58px; display:flex; align-items:center; justify-content:center; background:var(--deep); color:#fff; clip-path:polygon(0 0,100% 0,calc(100% - 12px) 100%,0 100%); } #ymBack .ic{ margin:0; width:28px; height:28px; }
+#ymCast{ display:flex; gap:5px; } #ymCast button{ position:relative; width:84px; height:84px; padding:0; background:var(--paper); clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%); transition:transform .12s; } #ymCast img{ position:absolute; inset:4px 4px 21px 4px; width:calc(100% - 8px); height:calc(100% - 25px); object-fit:cover; object-position:50% 20%; clip-path:polygon(11px 0,100% 0,calc(100% - 8px) 100%,0 100%); } #ymCast b{ position:absolute; left:0; right:8px; bottom:2px; text-align:center; font-size:18px; line-height:1; } #ymCast button.on{ background:var(--hi); transform:translateY(5px); } #ymCast button.busy img{ opacity:.45; }
+#ymOpts{ justify-self:end; display:grid; justify-items:end; gap:7px; } .ymSeg{ display:flex; } .ymSeg button, #ymSwap{ min-height:44px; min-width:76px; padding:0 15px; margin-left:-6px; font-size:20px; line-height:1; background:var(--paper); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); } .ymSeg button.on{ background:var(--deep); color:#fff; } #ymSwap{ display:flex; align-items:center; gap:7px; white-space:nowrap; } #ymSwap .ic{ margin:0; width:21px; height:21px; }
+#ymBar{ position:absolute; left:50%; transform:translateX(-50%); bottom:calc(88px + var(--sab)); width:min(860px, calc(100vw - 452px)); display:flex; align-items:stretch; gap:6px; height:46px; }
+#ymSeq{ position:relative; flex:1; min-width:0; display:flex; align-items:center; gap:3px; padding:0 14px; overflow:hidden; background:rgba(16,20,58,.88); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); } #ymSeq em{ margin:0 auto; color:#fff; font-family:Rajdhani,"Segoe UI",sans-serif; font-style:normal; font-weight:600; text-transform:none; font-size:17px; white-space:nowrap; } #ymSeq i{ flex:none; font-style:italic; padding:5px 11px 6px; font-size:19px; line-height:1; white-space:nowrap; background:var(--paper); border-bottom:4px solid #9fb6ea; clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%); } #ymSeq i s{ text-decoration:none; font-size:.8em; opacity:.75; margin:0 .28em 0 0; } #ymSeq i s:last-child:not(:first-child), #ymSeq i s + s{ margin:0 0 0 .28em; } #ymSeq i.R{ background:#ffd9ae; border-bottom-color:#e07412; } #ymSeq i.mv{ background:#e6f9a6; border-bottom-color:#8db414; } #ymSeq i.cur{ background:var(--hot); color:#fff; border-bottom-color:#a5143a; } #ymSeq i:first-child{ margin-left:auto; } #ymSeq i:last-child{ margin-right:auto; }
+#ymBar > button{ flex:none; display:flex; align-items:center; gap:7px; padding:0 17px 0 15px; margin-left:-6px; font-size:20px; line-height:1; background:var(--paper); clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%); } #ymBar .ic{ margin:0; width:21px; height:21px; stroke-width:2.6; } #ymBar > button:disabled{ color:#8a92b4; cursor:default; } #ymBar #ymLoop.on{ background:var(--hot); color:#fff; } #ymBar #ymShow{ background:var(--hi); }
+#ymPad{ position:absolute; inset:0; pointer-events:none; } #ymPad button{ pointer-events:auto; touch-action:none; }
+#ymPad > div{ position:absolute; display:grid; gap:var(--gap); } #ymL{ left:calc(16px + var(--sal)); bottom:calc(16px + var(--sab)); width:196px; } #ymR{ right:calc(16px + var(--sar)); bottom:calc(16px + var(--sab)); width:196px; } #ymM{ left:50%; transform:translateX(-50%); bottom:calc(16px + var(--sab)); width:min(860px, calc(100vw - 452px)); grid-template-columns:repeat(8,minmax(0,1fr)); }
+#ymPad button{ position:relative; display:flex; align-items:center; gap:10px; min-width:0; padding:0 14px 4px 16px; text-align:left; background:var(--paper); border-bottom:7px solid #9fb6ea !important; clip-path:polygon(11px 0,100% 0,calc(100% - 11px) 100%,0 100%); } #ymL button, #ymR button{ height:70px; } #ymM button{ height:62px; flex-direction:column; justify-content:center; gap:1px; padding:2px 6px 3px; text-align:center; } #ymPad span{ min-width:0; display:block; } #ymPad b{ display:block; font-size:27px; line-height:.95; white-space:nowrap; } #ymPad s{ display:block; text-decoration:none; font-size:16px; line-height:1; font-weight:700; opacity:.78; white-space:nowrap; } #ymPad .gl{ width:36px; height:36px; } #ymL .gl{ color:var(--pri); } #ymM .gl{ display:none; } #ymM b{ font-size:22px; } #ymM s{ font-size:15px; }
+#ymPad button.R{ background:#ff9d2f; border-bottom-color:#c65a00 !important; } #ymR button.R{ flex-direction:row-reverse; text-align:right; padding:0 18px 4px 12px; } #ymPad button.mv{ background:var(--hi); border-bottom-color:#8db414 !important; } #ymPad button.ft{ background:#dfe3f6; border-bottom-color:#9aa3cf !important; } #ymPad button.ft{ height:52px; justify-content:center; } #ymPad .ft .gl{ display:none; } #ymPad .ft b{ font-size:23px; }
+#ymPad button.dn{ transform:translateY(4px); filter:brightness(.86); } #ymPad kbd{ position:absolute; right:12px; bottom:0; font:700 12px/1 Rajdhani,"Segoe UI",sans-serif; text-transform:uppercase; opacity:.6; } #ymR kbd{ right:auto; left:12px; } #ymM kbd{ right:9px; } @media (hover:none), (pointer:coarse){ #ymPad kbd{ display:none; } } @media (hover:hover){ #ymPad button:hover, #ymCast button:hover, .ymSeg button:not(.on):hover, #ymSwap:hover, #ymBar > button:not(:disabled):hover{ filter:brightness(1.06) saturate(1.1); } }
+#ymHint{ position:absolute; left:calc(16px + var(--sal)); top:calc(84px + var(--sat)); padding:4px 14px 5px; background:rgba(16,20,58,.80); color:#fff; font-family:Rajdhani,"Segoe UI",sans-serif; font-style:normal; font-weight:600; text-transform:none; font-size:16px; white-space:nowrap; pointer-events:none; transition:opacity .3s; } #ymHint.gone{ opacity:0; }
+@media (max-width:1100px) and (min-aspect-ratio:1/1){ #ymL, #ymR{ width:150px !important; } #ymBar, #ymM{ width:calc(100vw - 350px); } #ymPad .gl{ width:28px; height:28px; } #ymPad b{ font-size:23px; } #ymM b{ font-size:18px; } #ymM s{ font-size:13.500px; } #ymBar > button span{ display:none; } #ymCast button{ width:66px; height:68px; } #ymCast b{ font-size:15px; } #ymCast img{ inset:3px 3px 17px 3px; height:calc(100% - 20px); width:calc(100% - 6px); } .ymSeg button, #ymSwap{ min-width:0; padding:0 13px; font-size:18px; } }
+@media (max-aspect-ratio:1/1){ #ymTop{ top:calc(8px + var(--sat)); left:calc(8px + var(--sal)); right:calc(8px + var(--sar)); grid-template-columns:auto minmax(0,1fr); gap:6px; } #ymBack{ width:48px; height:48px; } #ymCast{ justify-content:flex-end; gap:0; } #ymCast button{ flex:1; max-width:84px; min-width:0; height:66px; margin-left:-3px; clip-path:polygon(8px 0,100% 0,calc(100% - 8px) 100%,0 100%); } #ymCast b{ font-size:15.500px; right:5px; } #ymCast img{ inset:3px 3px 18px 3px; width:calc(100% - 6px); height:calc(100% - 21px); clip-path:polygon(7px 0,100% 0,calc(100% - 5px) 100%,0 100%); } #ymCast button.on{ transform:translateY(3px); }
+  #ymove{ --row:clamp(44px, 7.4vh, 66px); --gap:5px; } #ymOpts{ position:fixed; justify-self:stretch; left:calc(8px + var(--sal)); right:calc(8px + var(--sar)); bottom:calc(8px + var(--sab)); display:flex; justify-content:space-between; gap:4px; } .ymSeg{ flex:1.2; } #ymRate{ flex:1.7; } .ymSeg button, #ymSwap{ flex:1; min-width:0; min-height:44px; padding:0 4px; font-size:17px; } #ymSwap{ flex:none; padding:0 14px; } #ymSwap span{ display:none; }
+  #ymPad > div{ bottom:calc(58px + var(--sab)); grid-template-rows:repeat(4, var(--row)); } #ymPad button, #ymPad button.ft{ height:auto; } #ymL{ left:calc(8px + var(--sal)); width:calc(25vw - 8px); } #ymR{ right:calc(8px + var(--sar)); width:calc(25vw - 8px); } #ymM{ width:calc(50vw - 10px); grid-template-columns:repeat(2,minmax(0,1fr)); } #ymPad button, #ymR button.R{ flex-direction:column; justify-content:center; gap:0; padding:1px 4px 2px; text-align:center; border-bottom-width:5px !important; clip-path:polygon(7px 0,100% 0,calc(100% - 7px) 100%,0 100%); } #ymPad .gl{ display:none; } #ymPad b, #ymM b, #ymPad .ft b{ font-size:clamp(18px, 5.1vw, 28px); } #ymPad s, #ymM s{ font-size:clamp(13px, 3.5vw, 18px); }
+  #ymBar{ width:auto; left:calc(8px + var(--sal)); right:calc(8px + var(--sar)); transform:none; bottom:calc(58px + 4 * var(--row) + 3 * var(--gap) + 7px + var(--sab)); height:44px; gap:3px; } #ymBar > button span{ display:none; } #ymBar > button{ padding:0 14px; } #ymSeq{ padding:0 9px; } #ymSeq i{ font-size:17px; padding:5px 9px 5px; } #ymSeq em{ font-size:15.500px; } #ymHint{ top:calc(84px + var(--sat)); left:calc(8px + var(--sal)); width:84px; white-space:normal; font-size:14.500px; line-height:1.15; padding:5px 8px 6px; } }
+@media (max-height:560px) and (min-aspect-ratio:1/1){ #ymTop{ top:calc(7px + var(--sat)); left:calc(10px + var(--sal)); right:calc(10px + var(--sar)); gap:8px; grid-template-columns:auto 1fr auto; } #ymBack{ width:50px; height:46px; } #ymCast button{ width:52px; height:46px; } #ymCast b{ display:none; } #ymCast img{ inset:3px; width:calc(100% - 6px); height:calc(100% - 6px); } #ymCast button.on{ transform:none; } #ymOpts{ display:flex; gap:4px; } .ymSeg button, #ymSwap{ min-height:44px; font-size:16.500px; padding:0 11px; } #ymSwap span{ display:none; }
+  #ymPad > div{ bottom:calc(9px + var(--sab)); --gap:4px; } #ymL{ left:calc(10px + var(--sal)); } #ymR{ right:calc(10px + var(--sar)); } #ymL, #ymR{ width:132px !important; } #ymPad button, #ymPad button.ft{ border-bottom-width:5px !important; } #ymL button, #ymR button{ height:58px; } #ymPad button.ft{ height:44px; } #ymPad b{ font-size:21px; } #ymPad s{ font-size:14px; } #ymM button{ height:48px; padding:1px 3px 2px; } #ymM b{ font-size:17px; } #ymM s{ font-size:13px; } #ymPad .gl{ width:25px; height:25px; } #ymPad .ft b{ font-size:18px; } #ymBar, #ymM{ width:calc(100vw - 304px - var(--sal) - var(--sar)); } #ymBar{ bottom:calc(62px + var(--sab)); height:44px; } #ymSeq i{ font-size:16px; padding:4px 9px 4px; } #ymHint{ top:calc(60px + var(--sat)); left:calc(10px + var(--sal)); font-size:14px; } }
+#tiles{ gap:8px; } @media (max-height:700px) and (min-aspect-ratio:1/1){ #tiles .hex{ width:56px; height:61px; } }
+@media (max-width:760px) and (orientation:portrait){ #tiles{ gap:2px !important; } #tiles .hex{ width:50px; height:54px; } #tiles .nav{ min-height:44px; } }
+@media (max-width:760px) and (max-height:710px) and (orientation:portrait){ #tiles{ gap:0 !important; align-self:start; } #tiles .hex{ width:42px; height:45px; } #tiles .nav b{ font-size:16.500px; padding:4px 11px; } #tiles .gl{ width:21px; height:21px; } }
+@media (max-height:560px) and (min-aspect-ratio:1/1){ #tiles{ gap:0 !important; } #tiles .hex{ width:40px; height:44px; } #tiles .nav b{ font-size:16.500px; padding:4px 11px; } #tiles .gl{ width:20px; height:20px; } }
+/* phones */
+#gl{ touch-action:none; }
+@media (pointer:coarse){ #pipInfo{ display:none; } }
+@media (max-width:760px) and (orientation:portrait) and (pointer:coarse){ body[data-state="mitts"] #pip, body[data-state="free"] #pip{ width:92px; height:122px; border-radius:4px; border:2px solid #f7faff; } body[data-state="free"] #pip{ left:calc(10px + var(--sal)); right:auto; top:calc(84px + var(--sat)); bottom:auto; } body[data-state="play"] #pip, body[data-state="clear"] #pip{ width:84px; height:100px; border-radius:4px; } body:not(.tap) #cpTip{ bottom:calc(122px + var(--sab)); } }
+@media (max-height:560px) and (orientation:landscape) and (pointer:coarse){ body[data-state="free"] #pip{ width:84px; height:63px; } }
 </style>
 </head>
 <body>
@@ -350,7 +386,8 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
 <div id="labels"></div>
 <div id="count"></div>
 
-<div id="pip" class="hidden"><video id="cam" playsinline muted></video><canvas id="pipCv" width="424" height="318"></canvas><div id="pipInfo"></div></div>
+<div id="pip" class="hidden"><canvas id="pipCv" width="424" height="318"></canvas><div id="pipInfo"></div><div id="pipMsg"></div></div>
+<video id="cam" autoplay playsinline muted></video>
 
 <div id="menu">
   <header><button id="whoBtn" data-go="boxer"></button>
@@ -358,7 +395,7 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
       <button id="camStatus" type="button"><span>Starting camera…</span></button><button id="btnSettings" class="hexb" aria-label="Settings" title="Settings"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/></svg></button></div>
     <div id="camMore" class="hidden" role="status"></div></header>
   <section class="view home on" data-v="home">
-    <nav id="tiles"><button class="nav" data-go="exercises"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M5 11.2A5.2 5.2 0 0 1 10.2 6h4.3A4.5 4.5 0 0 1 19 10.5v2.8a5 5 0 0 1-2.6 4.4V21H8.6v-3.4A6 6 0 0 1 5 12.4z"/></svg></i><b class="slab">Exercises</b></button><button class="nav" data-go="mitts"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.600 2.200c4.600 0 7.700 3.400 7.700 8.300 0 4.700-2.600 8-5.600 9.200V22H9.900v-2.300C7 18.500 4.900 15.200 4.900 10.500c0-4.900 3.100-8.300 7.700-8.300zm0 4a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200zm0 2.600a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></i><b class="slab">Mitt work</b></button><button class="nav" data-go="tour"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M2.5 19 9 7.5l4.2 7 2-3L21.5 19z"/><circle cx="17" cy="6.5" r="2.3"/></svg></i><b class="slab">World tour</b></button><button class="nav" data-go="intervals"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-1.3v1.4a8 8 0 1 1-2.4 0V4.2H9.500zM11 9v5.2l3.800 2.300 1-1.700-2.800-1.700V9z" fill-rule="evenodd"/></svg></i><b class="slab">Rounds</b></button><button class="nav" data-go="free"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.100 1h1.800v2.600l4.300 2.900c.5.300.8.900.8 1.500v11.800c0 1.800-2.700 3.200-6 3.200s-6-1.400-6-3.200V8c0-.6.3-1.200.8-1.500l4.300-2.900zM12 5.200 9.300 7h5.400zM6 11v1.700c1.500.9 3.600 1.300 6 1.300s4.500-.4 6-1.300V11c-1.500.8-3.700 1.200-6 1.200S7.500 11.800 6 11z"/></svg></i><b class="slab">Heavy bag</b></button></nav>
+    <nav id="tiles"><button class="nav" data-go="exercises"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M5 11.2A5.2 5.2 0 0 1 10.2 6h4.3A4.5 4.5 0 0 1 19 10.5v2.8a5 5 0 0 1-2.6 4.4V21H8.6v-3.4A6 6 0 0 1 5 12.4z"/></svg></i><b class="slab">Exercises</b></button><button class="nav" data-go="mitts"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12.600 2.200c4.600 0 7.700 3.400 7.700 8.300 0 4.700-2.600 8-5.600 9.200V22H9.900v-2.300C7 18.500 4.900 15.200 4.900 10.500c0-4.900 3.100-8.300 7.700-8.300zm0 4a4.600 4.600 0 1 0 0 9.200 4.600 4.600 0 0 0 0-9.200zm0 2.600a2 2 0 1 1 0 4 2 2 0 0 1 0-4z"/></svg></i><b class="slab">Mitt work</b></button><button class="nav" data-go="tour"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M2.5 19 9 7.5l4.2 7 2-3L21.5 19z"/><circle cx="17" cy="6.5" r="2.3"/></svg></i><b class="slab">World tour</b></button><button class="nav" data-go="intervals"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path d="M9.5 2h5v2.2h-1.3v1.4a8 8 0 1 1-2.4 0V4.2H9.500zM11 9v5.2l3.800 2.300 1-1.700-2.800-1.700V9z" fill-rule="evenodd"/></svg></i><b class="slab">Rounds</b></button><button class="nav" data-go="free"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11.100 1h1.800v2.600l4.300 2.900c.5.300.8.900.8 1.500v11.800c0 1.800-2.700 3.200-6 3.200s-6-1.400-6-3.200V8c0-.6.3-1.200.8-1.500l4.300-2.900zM12 5.200 9.300 7h5.400zM6 11v1.700c1.500.9 3.600 1.300 6 1.300s4.500-.4 6-1.300V11c-1.500.8-3.700 1.200-6 1.200S7.500 11.800 6 11z"/></svg></i><b class="slab">Heavy bag</b></button><button class="nav" id="ymGo"><i class="hex"><svg class="gl" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a3.200 3.200 0 1 1 0 6.400A3.200 3.200 0 0 1 12 2zM8.200 9.600h7.600l1.700 5h-2.600l-.7-2v2.200H9.800v-2.200l-.7 2H6.500zM4 16h16a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2zm2.200 1.800a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zm5.800 0a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400zm5.800 0a1.200 1.200 0 1 0 0 2.400 1.200 1.200 0 0 0 0-2.400z"/></svg></i><b class="slab">Your move</b></button></nav>
     <div class="spot" data-zoom="1.5"></div>
     <div class="act">
       <div id="today" class="slab"><div id="qHead"><h2 id="todayTitle">Fight camp</h2><svg class="gl" viewBox="0 0 24 24"><path d="M3 5l8 7-8 7zM12 5l8 7-8 7z"/></svg><span id="todayMeta"></span></div>
@@ -374,7 +411,7 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
     <h2 class="slab title">Your boxer</h2><button class="slab back" aria-label="Close Your boxer"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="3.6"/></svg></button>
     <div class="spot"></div>
     <div class="panel">
-      <div class="pBody"><p class="intro">Same moves, different partner.</p><div id="castList" role="listbox" aria-label="Boxers"></div></div>
+      <div class="pBody"><p class="intro">Hana has a style of her own.</p><div id="castList" role="listbox" aria-label="Boxers"></div></div>
       <div class="pFoot"><button id="boxerDone" class="btn primary">Done</button></div></div>
   </section>
   <section class="view setup" data-v="progress">
@@ -553,6 +590,16 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
 <div id="mtLabels"></div>
 <div id="mtPaused" class="overlay hidden"><div class="sheet"><h2>Paused</h2><p id="mtPauseMsg"></p><button id="mtResume" class="btn primary">Resume</button><button id="mtSkipDrill" class="btn">Skip this drill</button><button id="mtQuit" class="btn">End session</button></div></div>
 <div id="mtSum" class="overlay hidden"><div class="sheet"><h2 id="mtSumT">Good work</h2><div id="mtSumBody"></div><button id="mtAgain" class="btn primary">Go again</button><button id="mtSumMenu" class="btn">Back to menu</button></div></div>
+<div id="ymove" class="hidden">
+  <div id="ymView" role="img" aria-label="Your boxer. Drag to turn."></div>
+  <div id="ymTop"><button id="ymBack" aria-label="Back to the menu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path stroke-width="3.600" d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div id="ymCast" role="listbox" aria-label="Boxers"></div>
+    <div id="ymOpts"><div class="ymSeg" id="ymBody" role="group" aria-label="Punch height"><button data-v="0">Head</button><button data-v="1">Body</button></div><div class="ymSeg" id="ymRate" role="group" aria-label="Speed"><button data-v="slow">Slow</button><button data-v="normal">Normal</button><button data-v="fast">Fast</button></div><button id="ymSwap" aria-label="Swap the front foot" title="Swap the front foot"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3.500-3.500M20 16H7l3.500 3.500"/></svg><span>Swap feet</span></button></div></div>
+  <div id="ymHint">Drag to turn your boxer</div>
+  <div id="ymPad"><div id="ymL"></div><div id="ymM"></div><div id="ymR"></div></div>
+  <div id="ymBar"><div id="ymSeq"></div><button id="ymAgain" aria-label="Do it again" title="Do it again"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4.500H15"/></svg><span>Again</span></button><button id="ymLoop" aria-label="Keep repeating" title="Keep repeating" aria-pressed="false"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11V9a3 3 0 0 1 3-3h11l-3-3M19 13v2a3 3 0 0 1-3 3H5l3 3"/></svg><span>Repeat</span></button><button id="ymShow" aria-label="Show me a combination" title="Show me a combination"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M8 5.500v13l10.500-6.500z"/></svg><span>Show me</span></button></div>
+</div>
+<div id="gfxLost" class="overlay hidden"><div class="sheet"><h2>One moment</h2><p>Your phone ran low on memory and stopped the picture. Your progress is saved.</p><button id="gfxGo" class="btn primary">Start again</button></div></div>
 <div id="fade"></div>
 <audio id="track" preload="auto"></audio>
 
@@ -560,12 +607,12 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
 <script src="GLTFLoader.js"></script>
 <script src="cast.js"></script>
 <script src="coach.js"></script>
+<script src="clipcoach.js"></script>
 <script src="tracks.js"></script>
 <script src="beatfinder.js"></script>
 <script src="exercises.js"></script>
 <script src="camp.js"></script>
 <script src="music.js"></script>
-<script src="punches.js"></script>
 <script src="targets.js"></script>
 <script src="post.js"></script>
 <script src="environments.js"></script>
@@ -573,6 +620,7 @@ body.tap[data-state="free"] #pip, body.tap[data-state="play"] #pip{ display:none
 <script src="gym.js"></script>
 <script src="mitts.js"></script>
 <script src="bag.js"></script>
+<script src="yourmove.js"></script>
 <script>
 /* FABLE PULSEFIST — main game. Plain script, no build step. */
 (function () {
@@ -1191,7 +1239,7 @@ const music = new MusicEngine();
 const trackEl = $('track');
 let actx = null, master = null, punchBus = null, punchBuf = null;
 function ensureAudio() {           // no AudioContext exists until the first click: the title screen is silent
-  if (actx) { if (actx.state === 'suspended' && !paused) actx.resume(); return true; }
+  if (actx) { if (!paused) wakeSound(); return true; }
   const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
   try {
     actx = new AC({ latencyHint: 'interactive' });
@@ -1205,7 +1253,31 @@ function ensureAudio() {           // no AudioContext exists until the first cli
   } catch (e) { actx = null; return false; }
   return true;
 }
-const audioNow = () => actx ? actx.currentTime : performance.now() / 1000;
+// The game runs on the sound clock, so the hits stay on the beat. But a phone can stop that clock at any moment (a call, a spoken line, another app, the
+// screen locking), and it does not always start again by itself. clk watches it: self-paced modes carry on without sound, the rhythm mode pauses, and the
+// sound is woken again and again until it comes back. off = how far the game has moved on without it.
+const clk = { off: 0, a: -1, p: 0, dead: 0, tryAt: 0, silent: false, saidAt: -9e9, strikes: 0 };
+const audioNow = () => actx ? actx.currentTime + clk.off : performance.now() / 1000;
+const snd = t => t - clk.off;      // a moment in the game, on the sound card's own clock: for anything that is scheduled to be heard
+function wakeSound() {
+  if (!actx || actx.state === 'running' || actx.state === 'closed') return; if (paused && actx.state === 'suspended') return;      // our own pause
+  try { const r = actx.resume(); if (r && r.then) r.then(() => { if (paused) actx.suspend(); }, () => {}); } catch (e) { /* the next tap tries again */ }
+}
+// after a pause: wait for the sound, but never for longer than a moment. An interrupted phone may not answer at all.
+async function soundBack() {
+  if (!actx) return; try { await Promise.race([actx.resume(), sleep(900)]); } catch (e) { /* carry on without it */ }
+  clk.a = actx.currentTime; clk.p = performance.now() / 1000; clk.dead = 0; clk.silent = actx.state !== 'running';
+}
+function tickClock() {
+  if (!actx) return; const p = performance.now() / 1000, a = actx.currentTime, dp = clamp(p - clk.p, 0, 0.25); clk.p = p;
+  if (a > clk.a) { clk.a = a; clk.dead = 0; if (clk.silent) { clk.silent = false; if (state === 'play' && run && run.source === 'synth') music.retime(snd(run.musicStart)); } return; }
+  if (paused || resuming || !(state === 'play' || state === 'free' || state === 'mitts')) { clk.dead = 0; return; }
+  const was = clk.dead; clk.dead += dp; if (clk.dead < 0.15) return;
+  if (was < 0.15 && performance.now() - clk.saidAt < 2500 && ++clk.strikes === 2) { try { speechSynthesis.cancel(); } catch (e) { /* ignore */ } }      // on this phone the spoken voice cuts the sound off: captions only from here on
+  if (p > clk.tryAt) { clk.tryAt = p + 0.7; wakeSound(); }
+  if (state === 'play' && !clk.silent && !(run && run.source === 'track' && !trackEl.paused)) { if (clk.dead > 0.6) { clk.dead = 0; pauseGame('Your phone paused the sound. Tap Resume to carry on.'); } return; }
+  clk.off += dp;
+}
 function playPunch(ev, impact, combo) {   // every detected punch: the swing whooshes past (panned to that hand); calibration also lands an impact
   if (!actx || actx.state !== 'running') return;
   if (!impact) music.sfxWhoosh(ev.speed, ev.hand);
@@ -1327,12 +1399,12 @@ const MOODS = { cue: [1.28, 1.16], hype: [1.12, 1.34], calm: [0.98, 1.02], info:
 const HYPE = ['Nice!', 'Great rhythm!', 'Keep it going!', 'You’re on fire!', 'Beautiful!', 'Strong!', 'Yes! Like that!', 'Unstoppable!'];
 const HYPE_AT = { 10: 1, 25: 1, 50: 1, 75: 1, 100: 1, 150: 1, 200: 1, 300: 1 };      // at 10 the crowd shouts instead, if it is switched on
 function say(text, force, mood) {
-  if (!prefs.coach || !window.speechSynthesis) return;
+  if (!prefs.coach || !window.speechSynthesis || clk.strikes > 1) return;
   try {
     const ss = window.speechSynthesis; if (ss.speaking || ss.pending) { if (!force) return; if (force === 'queue') { if (ss.pending) return; } else ss.cancel(); }      // 'queue': wait for the line being spoken (a set name), then speak
     const m = MOODS[mood || 'info'], u = new SpeechSynthesisUtterance(mood === 'hype' && !/[!?]$/.test(text) ? text + '!' : text);
     if (!coachVoice) pickVoice(); if (coachVoice) { u.voice = coachVoice; u.lang = coachVoice.lang; }
-    u.rate = m[0] * (prefs.coachRate || 1); u.pitch = Math.min(2, m[1] + (Math.random() - 0.5) * 0.08); u.volume = clamp(prefs.volume + 0.2, 0, 1); ss.speak(u);
+    u.rate = m[0] * (prefs.coachRate || 1); u.pitch = Math.min(2, m[1] + (Math.random() - 0.5) * 0.08); u.volume = clamp(prefs.volume + 0.2, 0, 1); ss.speak(u); clk.saidAt = performance.now();
   } catch (e) { /* no voice: captions still show */ }
 }
 let capUntil = 0;
@@ -1506,10 +1578,11 @@ function initThree() {
 // ---- the cast: each fighter's body is its own file, fetched the first time it is chosen; the one on screen stays until the next is ready
 const CASTL = window.PF_CAST || [{ id: 'hana', name: 'Hana', line: '', img: '' }]; let layPlay = null, castBusy = '';
 const castOf = id => CASTL.find(c => c.id === id) || CASTL[0];
+const padCoach = () => { const c = castOf(prefs.boxer); return c.clips ? CASTL[0] : c; };      // a coach who moves by clips has none for holding pads
 function useBoxer(id, done, keep) {      // keep: only for now, without changing your own choice
   const c = castOf(id); castBusy = c.id; const fail = () => { if (castBusy === c.id) { castBusy = ''; paintCast(); } if (coach) toast(c.name + ' could not be loaded.'); };
   const go = () => {
-    if (castBusy !== c.id) return; const next = PFCoach.create({ left: PT.HAND_COL.L, right: PT.HAND_COL.R }); next.visible = false;
+    if (castBusy !== c.id) return; const next = newCoach(c.id, { left: PT.HAND_COL.L, right: PT.HAND_COL.R }); next.visible = false;
     next.group.position.set(0, COACH.y, COACH.z); next.group.scale.setScalar(COACH.s);
     next.load(err => {
       if (err) return fail(); if (castBusy !== c.id) return;
@@ -1517,8 +1590,13 @@ function useBoxer(id, done, keep) {      // keep: only for now, without changing
       if (old) { rig.remove(old.group); old.group.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material && o.material.dispose) o.material.dispose(); }); } paintCast(); if (done) done();
     }, window.PF_BOXERS[c.id]);
   };
-  if ((window.PF_BOXERS || {})[c.id]) return go();
-  const t = document.createElement('script'); t.src = 'boxer_' + c.id + '.js'; t.onload = go; t.onerror = fail; document.head.appendChild(t); paintCast();
+  const here = (window.PF_BOXERS || {})[c.id] && (!c.moves || (window.PF_MOVES || {})[c.moves]); needBody(c.id, go, fail); if (!here) paintCast();
+}
+const newCoach = (id, o) => { const m = castOf(id).moves; return (m && window.PFClipCoach && (window.PF_MOVES || {})[m] ? PFClipCoach.create(Object.assign({ moves: m }, o)) : PFCoach.create(o)); };      // cast.js says who moves by recorded clips (clipcoach.js); the rest move by coach.js
+function needBody(id, done, fail) {      // a boxer's file, and the file of the moves that boxer uses, without changing who is on screen
+  const c = castOf(id), B = () => (window.PF_BOXERS || {})[id], script = (src, ok) => { const t = document.createElement('script'); t.src = src; t.onload = t.onerror = ok; document.head.appendChild(t); };
+  let left = 1; const end = () => { if (--left) return; const D = B(), m = !c.moves || !window.PFClipCoach || (window.PF_MOVES || {})[c.moves]; if (!D || (D.clips && !m)) return fail(); done(D); };      // without the moves file everyone but Yuki can still box the old way
+  if (!B()) { left++; script('boxer_' + id + '.js', end); } if (c.moves && window.PFClipCoach && !(window.PF_MOVES || {})[c.moves]) { left++; script('moves_' + c.moves + '.js', end); } end();
 }
 function paintCast() {
   const cur = castOf(castBusy || prefs.boxer), dl = dailyState(); $('whoBtn').innerHTML = '<i class="hex"><img alt="" src="' + cur.img + '"></i><span class="pn"><b>' + cur.name + '</b><em>Lv ' + dl.level + '</em></span><span class="xp"><i style="width:' + (dl.level >= 3 ? 100 : (dl.done % 3) / 3 * 100) + '%"></i></span><u>Change boxer</u>';
@@ -1599,8 +1677,13 @@ function viewFor(aspect) { return { fov: aspect >= 1.3 ? CAM.fov : Math.min(104,
 // Quality changes only here: on load, on resize, or when the player changes SAVER / GLOW. Never from the render loop.
 // Phones draw at up to 2.5x pixels. If a song ran below 26 fps for several seconds, the next world loads one step lower.
 const TAP_H = 82;      // a phone held upright in the preview also has punch buttons along the bottom
-const SHARP = COARSE ? [2.5, 2, 1.5] : [Infinity]; let sharpStep = 0, slowN = 0;
-function easeSharpness() { if (slowN >= 8 && sharpStep < SHARP.length - 1) { sharpStep++; applyQuality(); } slowN = 0; }
+const SHARP = COARSE ? [2.5, 2, 1.6, 1.3] : [Infinity]; let sharpStep = 0, slowN = 0, halfRate = false;
+// counted twice a second, in every mode: when a phone cannot keep up for a few seconds the picture gets a little softer, at once, until it can. As a last resort it settles at a steady 30
+function fpsTick(ts, cap) {
+  fpsN++; const w = ts - fpsT; if (w <= 500) return; const f = fpsN * 1000 / w; fpsN = 0; fpsT = ts; if (!COARSE) $('pipInfo').textContent = Math.round(f) + '/' + cap + ' fps · ' + cam.detHz + ' Hz';
+  if (!COARSE || cap < 60 || w > 1500 || paused || state === 'menu') return; slowN = f < cap * 0.8 ? slowN + 1 : Math.max(0, slowN - 1); if (slowN < 5) return;
+  slowN = 0; if (sharpStep < SHARP.length - 1) { sharpStep++; applyQuality(); } else halfRate = true;
+}
 function applyQuality() {
   const w = window.innerWidth || 1280, h = window.innerHeight || 720, aspect = w / h;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, prefs.saver ? (COARSE ? 1.5 : 1) : SHARP[sharpStep]));
@@ -1623,7 +1706,6 @@ function fitWorld(e) {              // measure the world's Stage platform; scale
   e.group.scale.setScalar(s); e.group.position.set(-(_box.min.x + _box.max.x) / 2 * s, -_box.max.y * s, -(_box.min.z + _box.max.z) / 2 * s); e.group.updateMatrixWorld(true);
 }
 function loadWorld(i, bpm) {
-  easeSharpness();
   if (flatOn) { flatOn = false; scene.background = worldBack; } if (env) { env.dispose(); env = null; }
   env = ENV.build(i, scene, { bpm: bpm || 120, quality: (prefs.saver || COARSE) ? 'saver' : 'full' });   // shadows + vegetation density decided at world build
   envIdx = i; fitWorld(env);
@@ -1729,46 +1811,69 @@ const camReady = () => cam.live && cam.model;
 const CS_ICON = { ok: '<svg class="ic sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>', bad: '<svg class="ic sm" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4zM12 10v4.5M12 17v.6"/></svg>', '': '<svg class="ic sm" viewBox="0 0 24 24"><rect x="3" y="7" width="13" height="10" rx="2.5"/><path d="M16 10.5 21 8v8l-5-2.5z"/></svg>' };
 const GO = ['btnStart', 'woGo', 'tourGo', 'ivGo', 'btnFree', 'mtGo'];
 function paintGo() { const ok = camReady() || DEV; for (const id of GO) { const b = $(id); b.disabled = !ok; b.textContent = ok ? 'Start' : $('camStatus').className === 'bad' ? 'Turn on the camera to start' : 'Waiting for the camera…'; } document.querySelectorAll('.ex').forEach(b => { b.disabled = !ok; }); }
-function camStatus(text, cls, label) { const el = $('camStatus'); $('camMore').textContent = text.replace(/[Tt]ap here/, 'tap the button above'); el.innerHTML = CS_ICON[cls || ''] + '<span></span>' + ''; el.querySelector('span').textContent = label || (cls === 'ok' ? 'Camera ready' : cls === 'bad' ? 'Turn on camera' : 'Starting camera…'); if (cls === 'bad') show('camMore', true); else if (cls === 'ok') show('camMore', false); el.className = cls || ''; paintGo(); }
+function camStatus(text, cls, label) { const el = $('camStatus'); $('camMore').textContent = text.replace(/([Tt])ap here/, '$1ap the button above'); el.innerHTML = CS_ICON[cls || ''] + '<span></span>' + ''; el.querySelector('span').textContent = label || (cls === 'ok' ? 'Camera ready' : cls === 'bad' ? 'Turn on camera' : 'Starting camera…'); if (cls === 'bad') show('camMore', true); else if (cls === 'ok') show('camMore', false); el.className = cls || ''; paintGo(); }
 async function initCamera() {
   if (cam.live || cam.busy) return; cam.busy = true;
   camStatus('Starting camera…');
   try {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('no camera API');
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: COARSE ? 480 : 640 }, height: { ideal: COARSE ? 360 : 480 }, frameRate: { ideal: COARSE ? 30 : 60 } } });
-    video.srcObject = stream; await video.play();
-    cam.live = true; show('pip', true);
+    const want = facing => ({ audio: false, video: { facingMode: facing, width: { ideal: COARSE ? 480 : 640 }, height: { ideal: COARSE ? 360 : 480 }, frameRate: { ideal: COARSE ? 30 : 60 } } });
+    let stream = await navigator.mediaDevices.getUserMedia(want({ ideal: 'user' })); const side = t => { try { return t.getSettings().facingMode; } catch (e) { return ''; } };
+    if (side(stream.getVideoTracks()[0]) === 'environment') { stream.getTracks().forEach(t => t.stop()); try { stream = await navigator.mediaDevices.getUserMedia(want({ exact: 'user' })); } catch (e) { stream = await navigator.mediaDevices.getUserMedia(want({ ideal: 'user' })); } }      // always the front camera, where there is one
+    if (video.srcObject) try { video.srcObject.getTracks().forEach(t => { t.onended = null; t.stop(); }); } catch (e) { /* ignore */ }
+    video.srcObject = stream; video.muted = true; await Promise.race([video.play(), sleep(4000)]);
+    cam.live = true; cam.frameAt = cam.kickAt = performance.now(); show('pip', true); pump();
     const tr = stream.getVideoTracks()[0];
     if (tr) tr.onended = () => { cam.live = false; camStatus('Camera disconnected. Tap here to reconnect.', 'bad'); if (state === 'play') pauseGame('The camera was disconnected.'); };   // revoked or unplugged mid-run → pause
-    camStatus('Camera live · loading the pose model…');
-    cam.busy = false; loadModel();
+    cam.busy = false; if (cam.model) camOk(); else { camStatus('Camera live · loading the pose model…'); loadModel(); }
   } catch (e) {
     cam.busy = false;
     camStatus('A webcam is required to play. Allow camera access, then tap here to retry.' + (location.protocol === 'file:' ? ' If the browser blocks the camera on file://, run “python3 -m http.server” in this folder and open http://localhost:8000.' : ''), 'bad');
   }
 }
+const camOk = () => camStatus('Camera live · tracking ready. Stand 1.5–2.5 m back so your arms are in frame.', 'ok');
+// the tracker (about 15 MB the first time) starts loading with the page, while the camera question is still on the screen
+let modelP = null;
+const getModel = () => modelP || (modelP = (async () => {
+  const vision = await import(MP_URL);
+  const files = await vision.FilesetResolver.forVisionTasks(MP_WASM);
+  const make = delegate => vision.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL_URL, delegate }, runningMode: 'VIDEO', numPoses: 1 });
+  try { return await make('GPU'); } catch (e) { return await make('CPU'); }      // GPU delegate first, CPU fallback
+})().catch(e => { modelP = null; throw e; }));
 async function loadModel() {
   if (cam.model || cam.busy) return; cam.busy = true;
   try {
-    const vision = await import(MP_URL);
-    const files = await vision.FilesetResolver.forVisionTasks(MP_WASM);
-    const make = delegate => vision.PoseLandmarker.createFromOptions(files, { baseOptions: { modelAssetPath: MODEL_URL, delegate }, runningMode: 'VIDEO', numPoses: 1 });
-    try { cam.lm = await make('GPU'); } catch (e) { cam.lm = await make('CPU'); }      // GPU delegate first, CPU fallback
-    cam.model = true; camStatus('Camera live · tracking ready. Stand 1.5–2.5 m back so your arms are in frame.', 'ok');
-    pump();
+    const lm = await getModel();
+    // the first look at a picture is slow while the graphics chip gets ready: do it now, behind "Starting camera", not after the menu has gone live
+    for (let i = 0; i < 60 && video.readyState < 2; i++) await sleep(50);
+    if (video.readyState >= 2) for (let i = 0; i < 2; i++) { await sleep(30); try { lm.detectForVideo(video, performance.now()); } catch (e) { /* the pump tries again */ } }
+    cam.lm = lm; cam.ms = 20; cam.model = true; camOk();
   } catch (e) { camStatus('The pose model could not load (internet is needed once for the CDN). Tap here to retry.', 'bad'); }
   cam.busy = false;
 }
-// detection runs from its own pump, decoupled from the render loop
+// detection runs from its own pump, decoupled from the render loop. Only the newest pump lives, so starting another is always safe
+let pumpN = 0;
 function pump() {
-  const step = (t, meta) => { schedule(); detect(meta && meta.captureTime); };
-  const schedule = () => { if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(step); else requestAnimationFrame(step); };
-  schedule();
+  const id = ++pumpN, next = () => { if (id !== pumpN) return; if (video.requestVideoFrameCallback && !cam.noVfc) video.requestVideoFrameCallback(step); else requestAnimationFrame(step); };
+  const step = (t, meta) => { if (id !== pumpN) return; next(); if (cam.noVfc) { if (video.currentTime === cam.vt) return; cam.vt = video.currentTime; } cam.frameAt = performance.now(); detect(meta && meta.captureTime); if (cam.frameAt - (cam.drawAt || 0) > (COARSE ? 62 : 14)) { cam.drawAt = cam.frameAt; drawPip(); } };
+  next();
+}
+// if pictures stop coming, or come out black (another app took the camera, the page was asleep), wake the camera; if that does not help, start it afresh
+const _tiny = document.createElement('canvas'); _tiny.width = 12; _tiny.height = 12; let _tx = null;
+function pictureDark() { try { _tx = _tx || _tiny.getContext('2d', { willReadFrequently: true }); _tx.drawImage(video, 0, 0, 12, 12); const d = _tx.getImageData(0, 0, 12, 12).data; let m = 0; for (let i = 0; i < d.length; i += 4) m = Math.max(m, d[i], d[i + 1], d[i + 2]); return m < 14; } catch (e) { return false; } }
+function restartCamera(now) { if (now - (cam.freshAt || -9e9) < 5000) return; cam.freshAt = now; cam.noVfc = false; cam.live = false; initCamera(); }
+function watchCamera() {
+  const now = performance.now(); if (!cam.live || cam.busy || document.hidden) { cam.kickAt = now; cam.darkT = 0; return; } const tr = video.srcObject && video.srcObject.getVideoTracks()[0];
+  if (!tr || tr.readyState === 'ended') return restartCamera(now);
+  // nobody seen for a second: is there a picture at all?
+  if (now - cam.lastSeen > 1000 && video.readyState >= 2 && pictureDark()) { cam.darkT = (cam.darkT || 0) + 1; if (cam.darkT === 5 || cam.darkT === 16) restartCamera(now); if (cam.darkT === 24) toast('The camera picture is black. Close other apps that use the camera, then reload.'); } else if (cam.darkT) cam.darkT = 0;
+  if (now - Math.max(cam.frameAt, cam.kickAt || 0) < 1500) return; cam.kickAt = now; const pr = video.play(); if (pr && pr.catch) pr.catch(() => {});
+  if (now - cam.frameAt > 7000) return restartCamera(now); if (!video.paused && !tr.muted && now - cam.frameAt > 2500) cam.noVfc = true; pump();      // the picture is live but the browser is not telling us: look for ourselves
 }
 function detect(shot) {
-  if (!cam.lm || !cam.live || video.readyState < 2) return;
+  if (!cam.lm || !cam.live || video.readyState < 2 || state === 'ymove') return;
   const now = performance.now(), inPlay = state === 'play' || state === 'free' || state === 'calib' || state === 'mitts';
-  const cap = inPlay ? (prefs.saver ? 24 : !COARSE && cam.ms < 8 ? 60 : 30) : 12;      // 30 Hz in play (60 when the pose model takes under 8 ms a frame), 12 Hz on menus, 24 Hz in SAVER
+  const cap = inPlay ? (prefs.saver || halfRate ? 24 : !COARSE && cam.ms < 8 ? 60 : 30) : COARSE ? 5 : 12;      // 30 Hz in play (60 when the pose model takes under 8 ms a frame), 12 Hz on menus (5 on phones), 24 Hz in SAVER
   cam.cap = cap; if (now - cam.lastDet < 1000 / cap - 3) return; cam.lastDet = now;
   let res = null; try { res = cam.lm.detectForVideo(video, now); } catch (e) { return; }
   cam.ms += (performance.now() - now - cam.ms) * 0.1; cam.age = shot > 0 && now - shot >= 0 && now - shot < 250 ? (performance.now() - shot) / 1000 : null;      // how old this camera picture already is
@@ -1778,31 +1883,42 @@ function detect(shot) {
 function onPose(world, image, t) {
   cam.world = world || null; cam.image = image || null;
   if (world && image) {
-    cam.lastSeen = performance.now();
+    cam.lastSeen = performance.now(); checkFit(image);
     if (inAction()) {
       const evs = punchDet.update(world, t, window.__armedNow); for (let i = 0; i < evs.length; i++) { if (cam.age !== null) evs[i].lag += clamp(cam.age - 0.07, 0, 0.12); handlePunch(evs[i]); }      // a slow camera must not make a good punch read LATE
       const mv = guard.update(image, t, { L: punchDet.h.L.speed, R: punchDet.h.R.speed }); for (let i = 0; i < mv.length; i++) handleMove(mv[i]);
     }
   } else punchDet.resetAll();
-  drawPip();
+}
+// too close: a shoulder is out of the picture, or the shoulders fill it. Punches from an arm the camera cannot see never count, so say so
+function checkFit(im) {
+  const now = performance.now(), dt = clamp((now - (cam.fitAt || now)) / 1000, 0, 0.25), out = p => p.x < 0.01 || p.x > 0.99 || p.y > 1; cam.fitAt = now;
+  cam.bad = clamp((cam.bad || 0) + (out(im[11]) || out(im[12]) || Math.abs(im[11].x - im[12].x) > 0.62 ? dt : -2 * dt), 0, 1.6); const close = cam.close ? cam.bad > 0.3 : cam.bad > 1;
+  if (close !== !!cam.close) { cam.close = close; $('pipMsg').textContent = close ? 'Step back' : ''; }
+  if (close && inAction() && state !== 'mitts' && now - (cam.toldAt || -9e9) > 14000) { cam.toldAt = now; toast('Step back until both arms are in the camera box.'); }
 }
 const inAction = () => (state === 'play' || state === 'free' || state === 'calib' || state === 'mitts') && !paused;
 const BONES = [[11, 12], [11, 13], [13, 15], [12, 14], [14, 16], [11, 23], [12, 24], [23, 24]];
 function drawPip() {
-  const c = pipCtx, W = pipCv.width, H = pipCv.height, im = cam.image; c.clearRect(0, 0, W, H);
+  if (document.hidden || !pipCv.offsetWidth) return; const c = pipCtx, bw0 = pipCv.offsetWidth, bh0 = pipCv.offsetHeight, k = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(bw0 * k), H = Math.round(bh0 * k), im = cam.image;
+  if (pipCv.width !== W || pipCv.height !== H) { pipCv.width = W; pipCv.height = H; cam.trails.L.length = cam.trails.R.length = 0; } else c.clearRect(0, 0, W, H);
+  // the camera picture, mirrored and cropped to the box. In a box wider than the picture (a phone held upright) the crop follows your shoulders
+  const vw = video.videoWidth || 4, vh = video.videoHeight || 3, z = Math.max(W / vw, H / vh), dw = vw * z, dh = vh * z, ox = (W - dw) / 2; cam.cy = (cam.cy === undefined ? 0.42 : cam.cy) + ((im ? clamp((im[11].y + im[12].y) / 2 + 0.06, 0, 1) : 0.42) - (cam.cy === undefined ? 0.42 : cam.cy)) * 0.12; const oy = clamp(H * 0.5 - cam.cy * dh, H - dh, 0), X = p => W - (ox + p.x * dw), Y = p => oy + p.y * dh, u = W / 212;
+  if (cam.live && video.readyState >= 2) { c.save(); c.translate(W, 0); c.scale(-1, 1); try { c.drawImage(video, ox, oy, dw, dh); } catch (e) { /* no picture yet */ } c.restore(); }
   if (im) {
-    c.lineWidth = 3; c.strokeStyle = 'rgba(255,255,255,0.8)'; c.beginPath();
-    for (const b of BONES) { const p = im[b[0]], q = im[b[1]]; c.moveTo((1 - p.x) * W, p.y * H); c.lineTo((1 - q.x) * W, q.y * H); } c.stroke();
+    c.lineJoin = c.lineCap = 'round'; c.lineWidth = Math.max(2, 2 * u); c.strokeStyle = 'rgba(255,255,255,0.85)'; c.beginPath();
+    for (const b of BONES) { const p = im[b[0]], q = im[b[1]]; c.moveTo(X(p), Y(p)); c.lineTo(X(q), Y(q)); } c.stroke();
     for (const hand of ['L', 'R']) {                                               // wrist trails: L white-blue, R orange
-      const tr = cam.trails[hand], p = im[ARM[hand].w]; tr.push((1 - p.x) * W, p.y * H); if (tr.length > 20) tr.splice(0, 2);
-      c.strokeStyle = hand === 'L' ? '#e8f4ff' : '#ff9b3d'; c.lineWidth = 5; c.beginPath(); for (let i = 0; i < tr.length; i += 2) { if (i) c.lineTo(tr[i], tr[i + 1]); else c.moveTo(tr[i], tr[i + 1]); } c.stroke();
+      const tr = cam.trails[hand], p = im[ARM[hand].w]; tr.push(X(p), Y(p)); if (tr.length > 20) tr.splice(0, 2);
+      c.strokeStyle = hand === 'L' ? '#e8f4ff' : '#ff9b3d'; c.lineWidth = Math.max(3, 3 * u); c.beginPath(); for (let i = 0; i < tr.length; i += 2) { if (i) c.lineTo(tr[i], tr[i + 1]); else c.moveTo(tr[i], tr[i + 1]); } c.stroke();
     }
   }
+  if (COARSE) return;      // the speed gauges are for a big screen
   for (const hand of ['L', 'R']) {                                                 // a speed bar per wrist with a tick at the trigger threshold
-    const h = punchDet.h[hand], x0 = hand === 'L' ? 10 : W / 2 + 6, bw = W / 2 - 16, y = H - 20, full = 4.5;
-    c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(x0, y, bw, 10);
-    c.fillStyle = hand === 'L' ? '#e8f4ff' : '#ff9b3d'; c.fillRect(x0, y, bw * clamp(h.speed / full, 0, 1), 10);
-    c.fillStyle = h.assist < 1 ? '#ffd84a' : '#ffffff'; c.fillRect(x0 + bw * clamp(h.trigNow / full, 0, 1) - 1.5, y - 5, 3, 20);       // gold and further left while assist is active
+    const h = punchDet.h[hand], x0 = (hand === 'L' ? 5 : 109) * u, bw = 98 * u, y = H - 10 * u, full = 4.5;
+    c.fillStyle = 'rgba(0,0,0,0.5)'; c.fillRect(x0, y, bw, 5 * u);
+    c.fillStyle = hand === 'L' ? '#e8f4ff' : '#ff9b3d'; c.fillRect(x0, y, bw * clamp(h.speed / full, 0, 1), 5 * u);
+    c.fillStyle = h.assist < 1 ? '#ffd84a' : '#ffffff'; c.fillRect(x0 + bw * clamp(h.trigNow / full, 0, 1) - 0.75 * u, y - 2.5 * u, 1.5 * u, 10 * u);       // gold and further left while assist is active
   }
 }
 
@@ -1926,7 +2042,7 @@ async function beginStage() {
   const base = mus.base || 1, rate = speedNow() * base;
   run = { idx, def, mus, ex, item, camp, plan, map, next: 0, coachIdx: 0, rate, base, bpm: mus.bpm * rate, spb: 60 / (mus.bpm * rate), travel: camp ? 2.7 - 0.03 * (camp.s.n - 1) : def.travel, totalBeats: LB + plan.length * 4, musicStart: 0, source: 'synth', track: mus.track,
     score: 0, combo: 0, maxCombo: 0, n: { PERFECT: 0, GREAT: 0, GOOD: 0, SLOPPY: 0, MISS: 0 }, shield: true, bar: -99, lastBeatInt: -99, t0: performance.now(), ended: false, effort: [] };
-  if (actx && actx.state === 'suspended') { try { await actx.resume(); } catch (e) { /* ignore */ } }
+  if (actx && actx.state !== 'running') await soundBack();
   const now = audioNow();
   if (ok) {            // real track: playback starts 4 beats before track.start so the count-in rides the track's own intro
     const tr = mus.track, off = Math.max(0, tr.start - 4 * run.spb);
@@ -1947,7 +2063,7 @@ function synthTier(bar) {
   if (sec.kind === 'rest' || sec.kind === 'warm' || sec.kind === 'cool' || sec.kind === 'watch') return 0;
   return clamp(sec.tier + (sec.kind === 'practice' ? 0 : 1), 0, 3);
 }
-function startSynth() { if (!run || !actx) return; music.play(run.mus.score === undefined ? run.idx % 3 : run.mus.score, { bpm: run.bpm, t0: run.musicStart, tierFn: synthTier }); }
+function startSynth() { if (!run || !actx) return; music.play(run.mus.score === undefined ? run.idx % 3 : run.mus.score, { bpm: run.bpm, t0: snd(run.musicStart), tierFn: synthTier }); }
 function toSynth() { if (!run || run.source === 'synth' || state !== 'play') return; run.source = 'synth'; try { trackEl.pause(); } catch (e) { /* ignore */ } startSynth(); }   // if playback fails, the synth score takes over
 const SPEEDS = [0.85, 0.9, 1, 1.1, 1.15];
 let speedOver = 0;                 // the daily workout sets its own speed from Light / Regular / Heavy, without touching the speed chosen for exercises
@@ -2074,7 +2190,7 @@ function updatePlay(dt) {
   }
   window.__armedNow.L = aL; window.__armedNow.R = aR;
   const bar = Math.floor((beat - LB) / 4); if (bar !== run.bar) { run.bar = bar; onBar(bar); }
-  if (cam.live && cam.model && performance.now() - cam.lastSeen > G.lostPause * 1000) pauseGame('Step back into frame.');     // lost body
+  if (bodyLost()) pauseGame(lostMsg());     // lost body
   if (beat >= run.totalBeats + 0.25 && !run.ended) { run.ended = true; stageClear(); }
 }
 function onPunch(ev) {
@@ -2100,7 +2216,7 @@ function hit(tg, grade, d, form) {
   if (br) { br.kick = 1; br.flash = 1; if (!move) { br.g.position.x = p.x; br.g.position.y = p.y; if (swipes[tg.hand]) swipe(tg.hand, tg.type, true, p.x, p.y); } }
   if (post && prefs.glow > 0) { rig.localToWorld(_v3.set(p.x, p.y, p.z)).project(camera); post.ripple(_v3.x * 0.5 + 0.5, _v3.y * 0.5 + 0.5, perfect ? 1 : 0.6); post.flash(col, 0.5); }   // scaled by GLOW, so off at the default 0
   music.sfxHit(grade, { hand: tg.hand, type: tg.type, combo: run.combo, move, sample: punchBuf });
-  { const lag = run.source === 'track' ? prefs.audioDelay : 0, b = (audioNow() - run.musicStart + lag) / run.spb; music.sfxStreak(run.combo, run.musicStart - lag + (Math.floor(b + 0.35) + 1) * run.spb, run.spb); }      // the crowd answers on the next beat
+  { const lag = run.source === 'track' ? prefs.audioDelay : 0, b = (audioNow() - run.musicStart + lag) / run.spb; music.sfxStreak(run.combo, snd(run.musicStart - lag + (Math.floor(b + 0.35) + 1) * run.spb), run.spb); }      // the crowd answers on the next beat
   impactFx(tg.type, grade);
   if (HYPE_AT[run.combo] && !(run.combo === 10 && prefs.crowd)) { const H = run.camp && CAMP.VOICE[run.camp.rd.coach] ? CAMP.VOICE[run.camp.rd.coach].cheer : HYPE, w = H[(Math.random() * H.length) | 0]; say(w, true, 'hype'); caption(w); run.hushUntil = audioNow() + 1.6; }      // the coach cheers at combo milestones
   { const jd = $('judge'), tight = Math.abs(d) < 0.03; jd.textContent = form || (tight ? '' : d < 0 ? 'EARLY ' + Math.round(-d * 1000) + ' ms' : 'LATE ' + Math.round(d * 1000) + ' ms'); jd.className = form || tight ? '' : d < 0 ? 'early' : 'late'; }
@@ -2151,7 +2267,7 @@ function skipRepeat() { if (state !== 'clear' || !session.items[session.pos + 1]
 function nextStage() { if (state !== 'clear') return; if (session.pos >= session.order.length - 1) { session.completed = true; return finishRun(); } session.pos++; beginStage(); }
 function finishRun() {
   show('clear', false); show('pause', false); show('hud', false); clearTargets();
-  music.stop(0.3); try { trackEl.pause(); } catch (e) { /* ignore */ } if (actx && actx.state === 'suspended') actx.resume();
+  music.stop(0.3); try { trackEl.pause(); } catch (e) { /* ignore */ } if (actx && actx.state !== 'running') actx.resume();
   if (run && state === 'play' && !run.ended && (run.n.PERFECT + run.n.GREAT + run.n.GOOD + run.n.SLOPPY + run.n.MISS) > 0)
     { session.kcal = (session.kcal || 0) + (run.kcal || 0); session.rows.push({ kcal: run.kcal || 0, idx: run.idx, name: (run.item && run.item.title || run.def.name) + ' (partial)', score: run.score, acc: accuracy(run.n), maxCombo: run.maxCombo, n: run.n, time: (performance.now() - run.t0) / 1000 }); }
   if (run && run.item && run.item.kind === 'stretch' && !run.ended) session.kcal = (session.kcal || 0) + (run.kcal || 0);
@@ -2195,13 +2311,14 @@ async function resumeGame() {         // resuming from any pause gives a 3-2-1 c
   if (!paused || resuming) return; resuming = true; show('pause', false);
   for (const n of ['3', '2', '1']) { showCount(n); await sleep(620); }
   if (state === 'play' && paused) {
-    if (actx) { try { await actx.resume(); } catch (e) { /* ignore */ } }
+    await soundBack();
     if (run && run.source === 'track') { const pr = trackEl.play(); if (pr && pr.catch) pr.catch(() => toSynth()); }
     cam.lastSeen = performance.now(); punchDet.resetAll(); paused = false;
   }
   resuming = false;
 }
 function toMenu() {
+  show('ymove', false);
   show('mtSum', false); show('mitts', false); show('mtPaused', false); show('results', false); show('freesum', false); show('bag', false); show('bgPaused', false); show('hud', false); show('calib', false); show('pause', false);
   clearTargets(); state = 'menu'; paused = false; punchDet.mode = 'game'; punchDet.capture = 0; wakeLock(false);
   show('menu', true); setView('home'); restoreBoxer();
@@ -2241,30 +2358,40 @@ function keyMove(kind, side) {      // the same moves from a key or a preview bu
   const now = audioNow(); recentMove[kind] = now; if (kind === 'duck') moveSide.duck = side || 'C'; if (kind === 'block') { if (side !== 'R') moveSide.L = now; if (side !== 'L') moveSide.R = now; }
 }
 
+// nobody in the picture for a while: pause. Not while someone is playing with taps
+const bodyLost = () => cam.live && cam.model && performance.now() - cam.lastSeen > G.lostPause * 1000 && performance.now() - (cam.tapAt || -9e9) > 20000;
+const lostMsg = () => performance.now() - cam.frameAt > 1200 ? 'The camera stopped for a moment. Tap Resume to carry on.' : 'Step back into frame.';
+/* ---- taps: on a phone or tablet a tap on the left or right half of the picture throws that hand, so the game never waits for a punch the camera missed */
+function screenTap(e) {
+  if (DEV || e.pointerType === 'mouse' || paused || resuming || !(state === 'play' || state === 'mitts' || state === 'free')) return; e.preventDefault(); cam.tapAt = performance.now(); const hand = e.clientX < window.innerWidth / 2 ? 'L' : 'R';
+  if (state === 'mitts') return tapPunch(hand); if (state === 'free') return tapBag(hand, 'straight');
+  const now = audioNow(), m = nextFor(tg => PT.isMove(tg.type) && tg.arr - now < 0.55), q = nextFor(tg => tg.hand === hand && !PT.isMove(tg.type)); if (m && (!q || m.arr <= q.arr)) keyMove(m.type, m.hand === 'C' ? undefined : hand); else tapPlay(hand);
+}
+
 /* -------------------------------------------------------------- heavy bag
    Free boxing in rounds against a bag that swings (bag.js): this block lends it the clock, the sound, the camera's punches and the screens, and keeps the tally. */
 const FREE_ROWS = [['jab', 'Jab'], ['cross', 'Cross'], ['hookL', 'Left hook'], ['hookR', 'Right hook'], ['upperL', 'Left uppercut'], ['upperR', 'Right uppercut']];
 let bag = null; const fs = { counts: {}, times: [] }, bagPick = () => (window.PFBag && PFBag.SKINS[prefs.bag]) ? prefs.bag : 'oni';
 function bagGame() {
   if (bag || !window.PFBag) return bag;
-  return (bag = window.PFBag.create({ $, prefs, music, col: PT.HAND_COL, renderer: () => renderer, calm: FX.calm, lite: () => COARSE || prefs.saver, clock: () => audioNow() - prefs.audioDelay, unclock: t => t + prefs.audioDelay, lead: leadHand, say, count: freePunch,
+  return (bag = window.PFBag.create({ $, prefs, music, col: PT.HAND_COL, renderer: () => renderer, calm: FX.calm, lite: () => COARSE || prefs.saver, clock: () => audioNow() - prefs.audioDelay, unclock: t => snd(t + prefs.audioDelay), lead: leadHand, say, count: freePunch,
     ducking: () => state === 'free' && (guard.live.duck || audioNow() - (recentMove.duck || -9) < 0.42), guardUp: () => state === 'free' && (guard.live.blockL || guard.live.blockR || audioNow() - (recentMove.block || -9) < 0.4),
     kcal: times => kcalPerMin(metFor(actionsPerMin(times, performance.now(), performance.now() - 30000))), fade: fn => { $('fade').classList.add('on'); setTimeout(fn, 340); },
     enter: () => { show('menu', false); clearTargets(); paused = false; state = 'free'; punchDet.mode = 'free'; punchDet.capture = 90; punchDet.resetAll(); guard.reset(); cam.lastSeen = performance.now(); wakeLock(true); show('bag', true); bagMusic(); setTimeout(() => $('fade').classList.remove('on'), 120); }, done: endFree }));
 }
 function bagMusic() {      // stage 1's selected track, or the built-in score, low enough that the bag leads
-  const mus = stageMusic(0); prepareTrack(mus.track).then(ok => { if (state !== 'free') return; if (ok) { trackGain = 0.2; trackEl.loop = true; trackEl.volume = clamp(prefs.volume * trackGain, 0, 1); try { trackEl.currentTime = Math.max(0, mus.track.start); } catch (e) { /* ignore */ } const pr = trackEl.play(); if (pr && pr.catch) pr.catch(() => {}); } else music.play(mus.score === undefined ? 0 : mus.score, { bpm: mus.bpm, t0: audioNow() + 0.2, tierFn: () => 1, gain: 0.15 }); });
+  const mus = stageMusic(0); prepareTrack(mus.track).then(ok => { if (state !== 'free') return; if (ok) { trackGain = 0.2; trackEl.loop = true; trackEl.volume = clamp(prefs.volume * trackGain, 0, 1); try { trackEl.currentTime = Math.max(0, mus.track.start); } catch (e) { /* ignore */ } const pr = trackEl.play(); if (pr && pr.catch) pr.catch(() => {}); } else music.play(mus.score === undefined ? 0 : mus.score, { bpm: mus.bpm, t0: snd(audioNow() + 0.2), tierFn: () => 1, gain: 0.15 }); });
 }
 function startFree() {
   if (!(camReady() || DEV)) { toast('A webcam is required for the heavy bag.'); return; }
-  ensureAudio(); if (actx && actx.state === 'suspended') actx.resume(); if (!bagGame()) return toast('The heavy bag could not be loaded.');
+  ensureAudio(); if (actx && actx.state !== 'running') actx.resume(); if (!bagGame()) return toast('The heavy bag could not be loaded.');
   FREE_ROWS.forEach(r => { fs.counts[r[0]] = 0; }); show('freesum', false); bag.open(bagPick());
 }
 function freePunch(ev) { save.punches++; const key = ev.type === 'straight' ? (ev.hand === leadHand() ? 'jab' : 'cross') : (ev.type === 'hook' ? 'hook' : 'upper') + ev.hand; if (bag.st.phase === 'work' && fs.counts[key] !== undefined) fs.counts[key]++; }
-function bagFrame(dt, tp) { bag.frame(dt, tp); if (!paused && cam.live && cam.model && performance.now() - cam.lastSeen > G.lostPause * 1000) bagPause('Step back into frame.'); }
+function bagFrame(dt, tp) { bag.frame(dt, tp); if (!paused && bodyLost()) bagPause(lostMsg()); }
 function bagPause(msg) { if (paused || state !== 'free') return; paused = true; bag.pause(true); if (actx) actx.suspend(); trackEl.pause(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } $('bgPauseMsg').textContent = msg || ''; show('bgPaused', true); }
-async function bagResume() { if (!paused || resuming || state !== 'free') return; resuming = true; show('bgPaused', false); for (const n of ['3', '2', '1']) { showCount(n); await sleep(620); } if (state === 'free') { if (actx) { try { await actx.resume(); } catch (e) { /* ignore */ } } if (!music.playing) { const pr = trackEl.play(); if (pr && pr.catch) pr.catch(() => {}); } cam.lastSeen = performance.now(); punchDet.resetAll(); paused = false; bag.pause(false); } resuming = false; }
-function bagQuit() { if (actx && actx.state === 'suspended') actx.resume(); paused = false; bag.pause(false); show('bgPaused', false); bag.stop(); }
+async function bagResume() { if (!paused || resuming || state !== 'free') return; resuming = true; show('bgPaused', false); for (const n of ['3', '2', '1']) { showCount(n); await sleep(620); } if (state === 'free') { await soundBack(); if (!music.playing) { const pr = trackEl.play(); if (pr && pr.catch) pr.catch(() => {}); } cam.lastSeen = performance.now(); punchDet.resetAll(); paused = false; bag.pause(false); } resuming = false; }
+function bagQuit() { if (actx && actx.state !== 'running') actx.resume(); paused = false; bag.pause(false); show('bgPaused', false); bag.stop(); }
 function tapBag(hand, type) { if (state !== 'free' || paused) return; const now = performance.now() / 1000; if (now < keyCool[hand]) return; keyCool[hand] = now + G.keyCooldown; handlePunch({ hand, type, travel: 0.3, lag: 0, scores: {}, speed: 2.4, t: now, key: true }); }
 function endFree() {
   if (state !== 'free') return; state = 'freesum'; show('bag', false); punchDet.mode = 'game'; punchDet.capture = 0; music.stop(0.4); fadeTrack(500); wakeLock(false);
@@ -2291,17 +2418,17 @@ function paintMitts() {
 function mittsGame() {
   if (mitts || !window.PFMitts || !window.PFHolder || !window.PFGym) return mitts;
   return (mitts = window.PFMitts.create({ $, prefs, music, col: PT.HAND_COL, PF_BOXERS: window.PF_BOXERS, renderer: () => renderer, calm: FX.calm, lite: () => COARSE || prefs.saver,
-    clock: () => audioNow() - prefs.audioDelay, unclock: t => t + prefs.audioDelay, lead: leadHand, boxer: () => castOf(prefs.boxer).id, toast, say, count1: () => { save.punches++; }, whiff: ev => playPunch(ev),
+    clock: () => audioNow() - prefs.audioDelay, unclock: t => snd(t + prefs.audioDelay), lead: leadHand, boxer: () => padCoach().id, help: () => cam.close ? 'Step back until both arms are in the camera box' + (COARSE ? ', or tap the pad.' : '.') : COARSE ? 'Punch towards your phone, or tap the pad.' : '', toast, say, count1: () => { save.punches++; }, whiff: ev => playPunch(ev),
     armed: (l, r) => { window.__armedNow.L = l; window.__armedNow.R = r; }, moveOn: k => moveOn({ type: k, hand: 'L' }, audioNow()), ducking: () => state === 'mitts' && (guard.live.duck || audioNow() - (recentMove.duck || -9) < 0.42), guardUp: () => state === 'mitts' && (guard.live.blockL || guard.live.blockR || audioNow() - (recentMove.block || -9) < 0.4),
-    kcal: times => kcalPerMin(metFor(actionsPerMin(times, performance.now(), performance.now() - 30000))), playMusic: (round, t0) => music.play(round % 3, { bpm: 100, t0: t0 + prefs.audioDelay, tierFn: () => 1, gain: 0.34 }), stopMusic: () => music.stop(0.9), pat: (when, g) => music.sfxPat(when + prefs.audioDelay, g),
+    kcal: times => kcalPerMin(metFor(actionsPerMin(times, performance.now(), performance.now() - 30000))), playMusic: (round, t0) => music.play(round % 3, { bpm: 100, t0: snd(t0 + prefs.audioDelay), tierFn: () => 1, gain: 0.34 }), stopMusic: () => music.stop(0.9), pat: (when, g) => music.sfxPat(snd(when + prefs.audioDelay), g),
     fade: fn => { $('fade').classList.add('on'); setTimeout(fn, 340); }, quit: () => { $('fade').classList.remove('on'); toMenu(); },
     enter: () => { show('menu', false); clearTargets(); paused = false; state = 'mitts'; punchDet.mode = 'free'; punchDet.capture = 100; punchDet.resetAll(); guard.reset(); cam.lastSeen = performance.now(); wakeLock(true); show('mitts', true); setTimeout(() => $('fade').classList.remove('on'), 120); },
     done: mittsDone }));
 }
 function startMitts() {
   if (!(camReady() || DEV)) { toast('A webcam is required for mitt work.'); return; }
-  ensureAudio(); if (actx && actx.state === 'suspended') actx.resume(); if (!mittsGame()) return toast('Mitt work could not be loaded.');
-  const id = castOf(prefs.boxer).id, go = () => mitts.open(mtSet.level, mtSet.rounds, mtSet.reps); show('mtSum', false); if ((window.PF_BOXERS || {})[id]) go(); else useBoxer(id, go);
+  ensureAudio(); if (actx && actx.state !== 'running') actx.resume(); if (!mittsGame()) return toast('Mitt work could not be loaded.');
+  const id = padCoach().id, go = () => mitts.open(mtSet.level, mtSet.rounds, mtSet.reps); show('mtSum', false); if (id !== castOf(prefs.boxer).id) toast(castOf(prefs.boxer).name + ' has no moves for holding pads yet, so ' + padCoach().name + ' does it.'); if ((window.PF_BOXERS || {})[id]) go(); else needBody(id, go, () => toast('Mitt work could not be loaded.'));
 }
 // the test buttons throw whatever punch that hand's pad is asking for (a straight if it is not that hand's turn); while the coach swings or taps the guard they duck or block
 function tapPunch(hand) {
@@ -2311,16 +2438,31 @@ function tapPunch(hand) {
 }
 let tapMode = '';
 function paintTap() { const q = mitts.st.cur, m = q && q.kind === 'roll' ? 'Duck' : q && q.kind === 'guard' ? 'Block' : ''; if (m === tapMode) return; tapMode = m; $('mtTap').className = m ? 'mv' : ''; $('mtTap').querySelectorAll('button').forEach(b => { b.textContent = m || (b.dataset.h === 'L' ? 'Left punch' : 'Right punch'); }); }
-function mittsFrame(dt, tp) { mitts.frame(dt, tp); if (DEV) paintTap(); if (!paused && cam.live && cam.model && performance.now() - cam.lastSeen > G.lostPause * 1000) mittsPause('Step back into frame.'); }
+function mittsFrame(dt, tp) { mitts.frame(dt, tp); if (DEV) paintTap(); if (!paused && bodyLost()) mittsPause(lostMsg()); }
 function mittsPause(msg) { if (paused || state !== 'mitts') return; paused = true; mitts.pause(true); if (actx) actx.suspend(); try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) { /* ignore */ } $('mtPauseMsg').textContent = msg || ''; show('mtSkipDrill', mitts.st.phase === 'work'); show('mtPaused', true); }
-async function mittsResume() { if (!paused || resuming || state !== 'mitts') return; resuming = true; show('mtPaused', false); for (const n of ['3', '2', '1']) { showCount(n); await sleep(620); } if (state === 'mitts') { if (actx) { try { await actx.resume(); } catch (e) { /* ignore */ } } cam.lastSeen = performance.now(); punchDet.resetAll(); paused = false; mitts.pause(false); } resuming = false; }
+async function mittsResume() { if (!paused || resuming || state !== 'mitts') return; resuming = true; show('mtPaused', false); for (const n of ['3', '2', '1']) { showCount(n); await sleep(620); } if (state === 'mitts') { await soundBack(); cam.lastSeen = performance.now(); punchDet.resetAll(); paused = false; mitts.pause(false); } resuming = false; }
 function mittsSkipDrill() { mitts.skipDrill(); mittsResume(); }
-function mittsQuit() { if (actx && actx.state === 'suspended') actx.resume(); paused = false; mitts.pause(false); show('mtPaused', false); mitts.stop(); }
+function mittsQuit() { if (actx && actx.state !== 'running') actx.resume(); paused = false; mitts.pause(false); show('mtPaused', false); mitts.stop(); }
 function mittsDone(q) {
   state = 'mittsum'; punchDet.mode = 'game'; punchDet.capture = 0; wakeLock(false); show('mitts', false); const some = q.hits > 0; save.kcal = (save.kcal || 0) + q.kcal; const wk = save.kcalLog = save.kcalLog || []; if (some) wk.push([todayStr(), Math.round(q.kcal)]); while (wk.length > 120) wk.shift();
   const all = save.mitts = save.mitts || {}, b = all[q.key] || {}; if (some) all[q.key] = Object.assign({}, b, { pads: (b.pads || 0) + q.hits, most: Math.max(b.most || 0, q.hits), sessions: (b.sessions || 0) + 1 }); persist();
   $('mtSumT').textContent = q.quit ? 'Session ended' : 'Good work!'; const S = [[q.drills, 'drills done'], [q.reps, 'reps'], [Math.round(q.clean * 100) + '%', 'clean'], [q.power, 'power shots'], [fmtTime(q.secs), 'time'], ['~' + Math.round(q.kcal), 'kcal']];
   $('mtSumBody').innerHTML = '<div id="resScore" class="num">' + fmtNum(q.hits) + ' pads hit</div><p>' + q.level + ', ' + q.rounds + ' of ' + q.of + (q.of === 1 ? ' round' : ' rounds') + (some && b.most && q.hits > b.most ? '. Your most yet!' : '') + '</p><div class="stat" style="grid-template-columns:repeat(3,1fr)">' + S.map(x => '<div><b>' + x[0] + '</b><span>' + x[1].toUpperCase() + '</span></div>').join('') + '</div>'; show('mtSum', true);
+}
+
+/* -------------------------------------------------------------- your move
+   Pick a boxer, press a move, watch them do it (yourmove.js). No camera needed. This block lends it the sound, the character files and the way in and out. */
+let yourMove = null;
+function yourMoveGame() {
+  if (yourMove || !window.PFYourMove) return yourMove;
+  return (yourMove = window.PFYourMove.create({ $, music, col: PT.HAND_COL, cast: CASTL, toast, renderer: () => renderer, calm: () => FX.calm, lite: () => COARSE || prefs.saver, wake: ensureAudio, buzz: ms => { if (COARSE && !FX.calm && navigator.vibrate) navigator.vibrate(ms); },
+    glyph: kind => glyph(kind), chose: id => { prefs.moveBoxer = id; persist(); },
+    body: needBody, coach: newCoach,
+    fade: fn => { $('fade').classList.add('on'); setTimeout(fn, 340); }, quit: () => { music.stop(0.4); $('fade').classList.remove('on'); toMenu(); },
+    enter: () => { show('menu', false); clearTargets(); paused = false; state = 'ymove'; wakeLock(true); show('ymove', true); if (actx) music.play(1, { bpm: 104, t0: snd(audioNow() + 0.2), tierFn: () => 1, gain: 0.13 }); setTimeout(() => $('fade').classList.remove('on'), 120); } }));
+}
+function startYourMove() {
+  ensureAudio(); if (actx && actx.state !== 'running') actx.resume(); if (!yourMoveGame()) return toast('This mode could not be loaded.'); yourMove.open(castOf(prefs.moveBoxer || prefs.boxer).id, leadHand());
 }
 
 /* ------------------------------------------------------------ calibration */
@@ -2499,13 +2641,14 @@ function updateCoach(now, dt) {       // the shadow boxer reads the same beatmap
 /*RENDER_LOOP_BEGIN*/
 function frame(ts) {
   requestAnimationFrame(frame);
-  const action = state === 'play' || state === 'free' || state === 'calib' || state === 'mitts';
-  const cap = action ? (prefs.saver ? 30 : 60) : 30, interval = 1000 / cap;       // 60 fps in play, 30 on menus and results; never faster than 60
+  const action = state === 'play' || state === 'free' || state === 'calib' || state === 'mitts' || state === 'ymove';
+  const cap = action ? (prefs.saver || halfRate ? 30 : 60) : 30, interval = 1000 / cap;       // 60 fps in play, 30 on menus and results; never faster than 60
   if (ts - lastFrame < interval - 1.5) return;
   lastFrame = ts - ((ts - lastFrame) % interval);
-  const dt = Math.min(0.1, prevTs ? (ts - prevTs) / 1000 : 0.016), tp = ts / 1000; prevTs = ts;
+  const dt = Math.min(0.1, prevTs ? (ts - prevTs) / 1000 : 0.016), tp = ts / 1000; prevTs = ts; tickClock();
   if (document.body.dataset.state !== state) document.body.dataset.state = state;      // lets the stylesheet place things per screen (phones)
-  if (state === 'mitts' || state === 'free') { if (state === 'free') bagFrame(dt, tp); else mittsFrame(dt, tp); fpsN++; if (ts - fpsT > 500) { $('pipInfo').textContent = Math.round(fpsN * 1000 / (ts - fpsT)) + '/' + cap + ' fps · ' + cam.detHz + ' Hz'; fpsN = 0; fpsT = ts; } return; }      // mitt work and the heavy bag have their own scenes and draw themselves
+  if (state === 'ymove') { yourMove.frame(dt, tp); fpsTick(ts, cap); return; }
+  if (state === 'mitts' || state === 'free') { if (state === 'free') bagFrame(dt, tp); else mittsFrame(dt, tp); fpsTick(ts, cap); return; }      // mitt work and the heavy bag have their own scenes and draw themselves
   beatPulse = Math.max(0, beatPulse - dt * 4);
   campZoom(dt); if (state === 'menu') updateMenu(dt, tp); else if (menu.lensOn) dropMenuLens();
   if (state === 'menu') { /* above */ }
@@ -2517,7 +2660,7 @@ function frame(ts) {
   gate.visible = state !== 'menu' && state !== 'free' && state !== 'freesum' && state !== 'calib'; gate.rotation.z += dt * 0.07; gateInner.rotation.z -= dt * 0.32; gate.scale.setScalar(1 + 0.035 * beatPulse); gateU.uTime.value = tp; gateU.uPulse.value = beatPulse;
   stageCurtain(); if (env && !flatOn) env.update(dt, tp, beatPulse);
   if (state === 'play' && run) drawHud(tp);
-  fpsN++; if (ts - fpsT > 500) { if (state === 'play' && !paused && !prefs.saver && fpsN * 1000 / (ts - fpsT) < 26) slowN++; $('pipInfo').textContent = Math.round(fpsN * 1000 / (ts - fpsT)) + '/' + cap + ' fps · ' + cam.detHz + ' Hz'; fpsN = 0; fpsT = ts; }
+  fpsTick(ts, cap);
   if (window.__camHook) window.__camHook(camera, dt);                                                // capture tools only (promo footage)
   if (postOpts.glow > 0 && post) { postOpts.dt = dt; post.render(scene, camera, postOpts); }      // opt-in glow path
   else renderer.render(scene, camera);                                                            // default: straight to the canvas with MSAA
@@ -2554,6 +2697,7 @@ const keyCool = { L: 0, R: 0 };
 function onKey(e) {
   const k = (e.key || '').toLowerCase();
   if (!$('settings').classList.contains('hidden')) { if (k === 'escape') closeSettings(); return; }
+  if (state === 'ymove') { if (k === 'escape') yourMove.close(); else yourMove.key(k, e); return; }
   if (state === 'menu' && /^(SELECT|INPUT)$/.test((e.target && e.target.tagName) || '')) return;
   if ((k === '[' || k === ']' || k === '-' || k === '=') && (state === 'menu' || paused)) { const i = SPEEDS.indexOf(speedNow()) + (k === '[' || k === '-' ? -1 : 1); setSpeed(SPEEDS[clamp(i, 0, SPEEDS.length - 1)]); toast('Speed ' + speedNow() + '×'); return; }      // [ ] or - = : slower / faster (menu or paused)
   if (k === 'p' || k === 'escape') {
@@ -2635,7 +2779,7 @@ function wire() {
   on('btnPause', 'click', () => pauseGame('')); on('btnResume', 'click', resumeGame); on('btnQuit', 'click', finishRun);
   on('btnNext', 'click', nextStage); on('btnFinish', 'click', finishRun); on('btnResMenu', 'click', toMenu);
   if (DEV) { document.body.classList.add('tap'); $('bgTap').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); tapBag(b.dataset.h, b.dataset.t); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); b.addEventListener('contextmenu', e => e.preventDefault()); }); $('rhTap').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); tapPlay(b.dataset.h, b.dataset.m); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); b.addEventListener('contextmenu', e => e.preventDefault()); }); $('mtTap').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => { e.preventDefault(); b.classList.add('dn'); tapPunch(b.dataset.h); }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, () => b.classList.remove('dn')); b.addEventListener('contextmenu', e => e.preventDefault()); }); }
-  on('mtGo', 'click', startMitts); on('mtPause', 'click', () => mittsPause('')); on('mtResume', 'click', mittsResume); on('mtQuit', 'click', mittsQuit); on('mtSkipDrill', 'click', mittsSkipDrill); on('mtSkip', 'click', () => mitts.skipRest()); on('mtAgain', 'click', startMitts); on('mtSumMenu', 'click', toMenu);
+  on('ymGo', 'click', startYourMove); on('mtGo', 'click', startMitts); on('mtPause', 'click', () => mittsPause('')); on('mtResume', 'click', mittsResume); on('mtQuit', 'click', mittsQuit); on('mtSkipDrill', 'click', mittsSkipDrill); on('mtSkip', 'click', () => mitts.skipRest()); on('mtAgain', 'click', startMitts); on('mtSumMenu', 'click', toMenu);
   Object.assign(mtSet, prefs.mitts || {}); bindSeg('mtLevel', () => mtSet.level, v => { mtSet.level = v; prefs.mitts = Object.assign({}, mtSet); paintMitts(); }); bindSeg('mtReps', () => mtSet.reps, v => { mtSet.reps = +v; prefs.mitts = Object.assign({}, mtSet); paintMitts(); }); bindSeg('mtRounds', () => mtSet.rounds, v => { mtSet.rounds = +v; prefs.mitts = Object.assign({}, mtSet); paintMitts(); });
   on('bgPause', 'click', () => bagPause('')); on('bgResume', 'click', bagResume); on('bgQuit', 'click', bagQuit); on('bgSkip', 'click', () => bag.skipRest()); on('btnFreeAgain', 'click', startFree); on('btnFreeSumMenu', 'click', toMenu); on('bagList', 'click', e => { const b = e.target.closest && e.target.closest('[data-bag]'); if (b) { prefs.bag = b.dataset.bag; persist(); paintBags(); } });
   on('btnCalibDone', 'click', toMenu);
@@ -2661,14 +2805,23 @@ function wire() {
   { const paintP = () => { $('valPunch').textContent = Math.round(prefs.punch * 100) + '%'; }; $('optPunch').value = Math.round(prefs.punch * 100); paintP(); let n = 0;
     on('optPunch', 'input', e => { prefs.punch = +e.target.value / 100; music.setPunch(prefs.punch); paintP(); persist(); });
     on('optPunch', 'change', () => { ensureAudio(); music.sfxHit('GREAT', { hand: n++ % 2 ? 'R' : 'L', type: ['straight', 'straight', 'hook', 'upper'][n % 4] }); }); }      // letting go of the slider plays a punch at that level
-  bindSeg('optCrowd', () => prefs.crowd ? 1 : 0, v => { prefs.crowd = v === '1'; if (actx) music.setCrowd(prefs.crowd); if (prefs.crowd && actx) music.sfxStreak(5, audioNow() + 0.1, 0.5); });
+  bindSeg('optCrowd', () => prefs.crowd ? 1 : 0, v => { prefs.crowd = v === '1'; if (actx) music.setCrowd(prefs.crowd); if (prefs.crowd && actx) music.sfxStreak(5, snd(audioNow() + 0.1), 0.5); });
   $('optGlow').value = Math.round(prefs.glow * 100); $('valGlow').textContent = prefs.glow > 0 ? Math.round(prefs.glow * 100) + '%' : 'off';
   on('optGlow', 'input', e => { prefs.glow = +e.target.value / 100; $('valGlow').textContent = prefs.glow > 0 ? e.target.value + '%' : 'off'; applyQuality(); persist(); });
   $('optDelay').value = Math.round(prefs.audioDelay * 1000); $('valDelay').textContent = Math.round(prefs.audioDelay * 1000) + ' ms';
   on('optDelay', 'input', e => { prefs.audioDelay = +e.target.value / 1000; $('valDelay').textContent = e.target.value + ' ms'; persist(); });
   window.addEventListener('keydown', onKey);
+  window.addEventListener('load', () => { if (actx && !music.want) music.loadSamples(window.PF_SOUNDS); });      // the recorded hits are the biggest file, so they come last, after the menu is up
   window.addEventListener('resize', () => { applyQuality(); menu.spot = null; if (state === 'menu' && view === 'home') paintHome(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') pauseGame(''); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { if (state === 'play') pauseGame(''); else if (state === 'mitts') mittsPause(''); else if (state === 'free') bagPause(''); return; }
+    prevTs = 0; if (cam.live) { cam.kickAt = performance.now(); cam.lastSeen = performance.now(); const pr = video.play(); if (pr && pr.catch) pr.catch(() => {}); pump(); } wakeSound();
+  });
+  for (const t of ['pointerup', 'touchend', 'click']) document.addEventListener(t, wakeSound, { capture: true, passive: true });      // a phone only lets a tap bring interrupted sound back
+  canvas.addEventListener('pointerdown', screenTap); setInterval(watchCamera, 500);
+  // the phone took the graphics memory back: without this the picture would simply stand still
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (state === 'play') pauseGame(''); show('gfxLost', true); });
+  on('gfxGo', 'click', () => location.reload());
 }
 
 /* ==================================================================== boot */
@@ -2679,9 +2832,10 @@ function boot() {
   camStatus(DEV ? 'Keyboard run enabled (test only).' : 'Starting camera…');
   requestAnimationFrame(frame);
   initCamera();
+  if (!DEV) setTimeout(() => getModel().catch(() => {}), 60);
 }
 // test hooks (used by tools/, not by the game)
-window.__pf = { get mitts() { return mitts; }, get bag() { return bag; }, startFree, endFree, freeCounts: fs.counts, mtSet, startMitts, swipes, pops, handlePunch: ev => handlePunch(ev), camInfo: cam, fx: FX, camOff: () => [camera.position.x, camera.position.y - CAM.y, camera.position.z - CAM.z], targetPos, stagePlan, metFor, kcalPerMin, addSongFiles, removeSong, TRACKS, stageMusic, get coach() { return coach; }, COACH, buildDaily, buildIntervals, buildStretch, intervalSecs, itemSecs, startWorkout, dailyState, openWorkouts, paintWorkouts, wo, CAMP, buildCampRound, campBpm, campBars, campItems, campState, campNext, campTip, campMusic, startCamp, skipRepeat, exParse, handWord, todayStr, STRETCH_WARM, STRETCH_COOL, stageClear: () => stageClear(), nextStage: () => nextStage(),
+window.__pf = { get ym() { return yourMove; }, startYourMove, get mitts() { return mitts; }, get bag() { return bag; }, startFree, endFree, freeCounts: fs.counts, mtSet, startMitts, swipes, pops, handlePunch: ev => handlePunch(ev), camInfo: cam, fx: FX, camOff: () => [camera.position.x, camera.position.y - CAM.y, camera.position.z - CAM.z], targetPos, stagePlan, metFor, kcalPerMin, addSongFiles, removeSong, TRACKS, stageMusic, get coach() { return coach; }, COACH, buildDaily, buildIntervals, buildStretch, intervalSecs, itemSecs, startWorkout, dailyState, openWorkouts, paintWorkouts, wo, CAMP, buildCampRound, campBpm, campBars, campItems, campState, campNext, campTip, campMusic, startCamp, skipRepeat, exParse, handWord, todayStr, STRETCH_WARM, STRETCH_COOL, stageClear: () => stageClear(), nextStage: () => nextStage(),
   TUNE, G, CAM, TYPE_POS, STAGE_DEFS, INTENSITY, POINTS, SAVE_KEY, PunchDetector, GuardDetector, classifyMeticulous, planSections, genBeatmap, setSpeed, speedNow, buildExercise, exerciseBars, exerciseSecs, EXERCISES: EXS, EX_PACE, targetPos, accuracy, rankOf,
   prefs, save, session, menu, cam, pool, active, punchDet, guard, music, stageMusic,
   get state() { return state; }, get paused() { return paused; }, get run() { return run; }, get env() { return env; }, get envIdx() { return envIdx; }, get rig() { return rig; }, get renderer() { return renderer; }, get audio() { return actx; }, get strikeZ() { return strikeZ; },
@@ -2690,6 +2844,7 @@ window.__pf = { get mitts() { return mitts; }, get bag() { return bag; }, startF
 boot();
 })();
 </script>
+<script src="punches.js"></script>
 <script>/* installable app: register the offline helper when served over http(s) — opening the file directly can't install */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));</script>
 </body>

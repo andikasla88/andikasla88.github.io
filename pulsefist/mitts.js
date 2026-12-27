@@ -247,7 +247,7 @@ function create(host) {
     H.beat = (t - st.t0) / st.spb; for (let i = 0; i < st.todo.length; i++) if (t >= st.todo[i].at) { const f = st.todo.splice(i, 1)[0].f, r = st.round, p = st.phase; f(); if (!st.on || st.round !== r || st.phase !== p) return; i = -1; }
     const q = st.cur; if (!q) return;
     if (q.kind === 'punch') {      // waiting, for as long as it takes. Now and then the coach says what the pad is for
-      if (t - q.told > (q.told === q.since ? 6 : 10) && st.phase === 'work') { q.told = t; host.say(punchName(q) + '.', false, 'cue'); tip(st.D.tip); if (!H.acts.length) H.act('come', t + 0.45, { hand: other(q.hand) }); }
+      if (t - q.told > (q.told === q.since ? 6 : 10) && st.phase === 'work') { q.told = t; host.say(punchName(q) + '.', false, 'cue'); tip((host.help && host.help()) || st.D.tip); if (!H.acts.length) H.act('come', t + 0.45, { hand: other(q.hand) }); }
       return; }
     const d = t - q.at, on = d > -0.45 && host.moveOn(q.kind === 'roll' ? 'duck' : 'block'); if (on) q.seen = true; if (q.kind === 'roll' && !q.sw && d > -0.16) { q.sw = 1; host.music.sfxWhoosh(4, other(q.swing)); }
     if (q.seen && d > (q.kind === 'roll' ? 0.10 : 0.26)) { hitCount(t); host.music.sfxMittMove(q.kind); label(q.kind === 'roll' ? 'Under it!' : 'Good guard!', 'GREAT', _w.set(0, 1.52, 0.4).applyMatrix4(pair)); return done(q, t); }
